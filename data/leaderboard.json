@@ -1,0 +1,37 @@
+[
+  {
+    "id": "spider-001",
+    "team": "Cleveland Spiders Tribute",
+    "wins": 20,
+    "losses": 134,
+    "difficulty": "Veteran",
+    "era": "All-Time",
+    "worstHitter": "Lou Sylvester (.147 AVG)",
+    "worstPitcher": "Jim Hughey (4-30, 5.41 ERA)",
+    "date": "1899 Historical Benchmark",
+    "isBenchmark": true
+  },
+  {
+    "id": "cellar-1788232037162-khj98",
+    "team": "1962 Mutts",
+    "wins": 38,
+    "losses": 124,
+    "difficulty": "Rookie",
+    "era": "1960s",
+    "worstHitter": "Marvelous Marv (.198)",
+    "worstPitcher": "Bob Miller (2-16)",
+    "date": "Sep 1, 2026"
+  },
+  {
+    "id": "mets-002",
+    "team": "Lovable Chumpies",
+    "wins": 40,
+    "losses": 120,
+    "difficulty": "Veteran",
+    "era": "1960s",
+    "worstHitter": "Choo-Choo Coleman (.195 AVG)",
+    "worstPitcher": "Craig Anderson (3-17, 4.45 ERA)",
+    "date": "1962 Historical Benchmark",
+    "isBenchmark": true
+  }
+]
