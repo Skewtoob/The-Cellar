@@ -1,6 +1,6 @@
 {
   "name": "The Cellar",
-  "description": "A blind draft baseball game for the worst team ever assembled (1877–2025) featuring decade filtering, difficulty modes, team rerolls, and global leaderboards.",
+  "description": "A blind draft baseball game for the worst team ever assembled (1877–2025) featuring decade filtering, difficulty modes, team rerolls, optimal worst-team reveals, authentic baseball scorebooks, vintage AM radio announcer highlights, and global leaderboards.",
   "requestFramePermissions": [],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"

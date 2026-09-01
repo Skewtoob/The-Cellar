@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Cellar — A Blind Draft Baseball Game for the Worst Team Ever</title>
+<meta name="description" content="A blind draft baseball game for the worst team ever assembled (1877–2025). Can you construct a squad bad enough to go 0–162?">
+<meta property="og:title" content="The Cellar — A Blind Draft Baseball Game">
+<meta property="og:description" content="A blind draft baseball game for the worst team ever assembled (1877–2025). Can you construct a squad bad enough to go 0–162?">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Oswald:wght@400;600;700&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{
+  --board:#22332b;        /* chalkboard slate-green */
+  --board2:#1a271f;       /* deeper slate */
+  --board3:#131e17;       /* darkest slate */
+  --chalk:#efe9d6;        /* warm chalk white */
+  --chalk-dim:#9fb09f;    /* dim chalk */
+  --red:#e26a55;          /* chalk clay red */
+  --gold:#dcb45a;         /* chalk yellow */
+  --blue:#7fa9c4;         /* chalk blue */
+  --grass:#3c6a45;        /* infield grass */
+  --line:rgba(239,233,214,.30);
+  --card-bg:linear-gradient(170deg,#2c4034,#243329);
+  --emerald:#4ea86d;
+  --paper:#f5f0dc;        /* scorebook authentic paper */
+  --paper-line:#c5bca8;   /* scorebook grid lines */
+  --ink-blue:#1e3d59;     /* scorebook blue ink */
+  --ink-red:#b83b3b;      /* scorebook red ink for errors/outs */
+  --ink-pencil:#333333;   /* scorebook dark pencil */
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  font-family:"Courier Prime",ui-monospace,monospace;
+  color:var(--chalk);
+  background:radial-gradient(120% 120% at 50% -10%, #2b3e33 0%, var(--board) 42%, var(--board2) 100%);
+  -webkit-font-smoothing:antialiased;
+  min-height:100%;
+}
+/* faint chalk dust + scratches */
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.06;
+  background-image:radial-gradient(circle at 20% 30%, #fff 0 .6px, transparent 1px),
+                   radial-gradient(circle at 70% 60%, #fff 0 .5px, transparent 1px),
+                   radial-gradient(circle at 40% 80%, #fff 0 .5px, transparent 1px);
+  background-size:90px 90px,140px 140px,110px 110px;
+}
+.wrap{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:clamp(12px,3vw,28px)}
+.hidden{display:none!important}
+
+/* typography */
+h1,h2,h3,h4,.disp{font-family:"Anton",Impact,sans-serif;font-weight:400;letter-spacing:.02em;text-transform:uppercase;line-height:.95;margin:0}
+.label{font-family:"Oswald",sans-serif;text-transform:uppercase;letter-spacing:.18em;font-size:.72rem;color:var(--chalk-dim)}
+.chalk-underline{position:relative;display:inline-block}
+.chalk-underline::after{content:"";position:absolute;left:-2%;right:-4%;bottom:-.12em;height:3px;
+  background:var(--gold);border-radius:2px;transform:rotate(-.5deg);opacity:.85}
+
+/* buttons & inputs */
+.btn{font-family:"Anton";text-transform:uppercase;letter-spacing:.03em;font-size:1.05rem;
+  background:var(--red);color:#1c130f;border:none;padding:.62em 1.1em;border-radius:9px;cursor:pointer;
+  box-shadow:0 3px 0 #8f3a2c;transition:transform .08s, box-shadow .08s;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #8f3a2c}
+.btn.ghost{background:transparent;color:var(--chalk);border:2px solid var(--line);box-shadow:none}
+.btn.ghost:hover{border-color:var(--chalk);background:rgba(239,233,214,.08)}
+.btn.gold{background:var(--gold);color:#1e1a0b;box-shadow:0 3px 0 #9c7c34}
+.btn.blue{background:var(--blue);color:#0f1c24;box-shadow:0 3px 0 #4f748c}
+.btn.emerald{background:var(--emerald);color:#0b2114;box-shadow:0 3px 0 #28633c}
+.btn.sm{padding:.42em .8em;font-size:.85rem}
+.btn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none;transform:none}
+
+input[type=text]{background:rgba(0,0,0,.22);border:1px solid var(--line);color:var(--chalk);
+  font-family:"Courier Prime";font-size:1.05rem;padding:11px 14px;border-radius:8px;width:100%;max-width:380px}
+input[type=text]:focus{outline:2px solid var(--gold);outline-offset:1px}
+
+/* ---- Start Screen Layout ---- */
+.hero h1{font-size:clamp(2.6rem,9vw,5.2rem);color:var(--chalk);text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.hero .sub{font-size:clamp(1rem,2.5vw,1.35rem);color:var(--red);font-family:"Oswald";letter-spacing:.05em;text-transform:uppercase;margin-top:.35em}
+
+.scroll-rules{border-left:3px solid var(--line);padding:6px 0 6px 16px;margin:22px 0;max-width:680px}
+.scroll-rules p{margin:.5em 0;color:var(--chalk);font-size:.96rem;line-height:1.5}
+.scroll-rules b{color:var(--gold)}
+
+.goal-badge{display:inline-block;border:2.5px dashed var(--red);color:var(--red);
+  font-family:"Anton";font-size:clamp(1.3rem,4.5vw,2rem);padding:.18em .5em;transform:rotate(-1.5deg);margin:.2em 0 .4em}
+.note{font-size:.82rem;color:var(--chalk-dim);margin:4px 0 14px;line-height:1.4}
+
+/* Configuration Panels */
+.config-section{background:rgba(0,0,0,.18);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:18px 0;max-width:760px}
+.config-title{font-family:"Oswald";text-transform:uppercase;letter-spacing:.15em;font-size:.82rem;color:var(--gold);margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
+
+/* Difficulty & Challenge Grid */
+.diff-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px;margin-bottom:6px}
+.diff-card{background:rgba(0,0,0,.22);border:1.5px solid var(--line);border-radius:9px;padding:12px 14px;cursor:pointer;transition:border-color .15s, background .15s, transform .1s}
+.diff-card:hover{border-color:var(--chalk-dim);transform:translateY(-1px)}
+.diff-card.active{border-color:var(--gold);background:rgba(220,180,90,.12);box-shadow:0 0 12px rgba(220,180,90,.15)}
+.diff-card .diff-name{font-family:"Anton";font-size:1.15rem;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center}
+.diff-card .diff-desc{font-size:.78rem;color:var(--chalk-dim);line-height:1.35}
+.diff-perks{margin-top:8px;font-size:.74rem;font-family:"Oswald";letter-spacing:.05em;color:var(--chalk)}
+.diff-perks span{display:inline-block;background:rgba(239,233,214,.1);padding:2px 6px;border-radius:4px;margin-right:4px;margin-top:3px}
+
+/* Era & Decade Selector */
+.era-presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.preset-btn{background:transparent;border:1px solid var(--line);color:var(--chalk);font-family:"Oswald";text-transform:uppercase;letter-spacing:.08em;font-size:.78rem;padding:6px 12px;border-radius:6px;cursor:pointer;transition:all .12s}
+.preset-btn:hover{border-color:var(--gold);color:var(--gold)}
+.preset-btn.active{background:var(--gold);color:var(--board3);border-color:var(--gold);font-weight:700}
+.decades-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:7px}
+.decade-chip{background:rgba(0,0,0,.25);border:1px solid rgba(239,233,214,.2);color:var(--chalk-dim);font-family:"Courier Prime";font-size:.88rem;padding:6px 4px;border-radius:6px;text-align:center;cursor:pointer;user-select:none;transition:all .1s}
+.decade-chip:hover{border-color:var(--gold);color:var(--chalk)}
+.decade-chip.selected{background:rgba(127,169,196,.18);border-color:var(--blue);color:var(--chalk);font-weight:700}
+.era-tools{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:.76rem;color:var(--chalk-dim)}
+.era-tools .actions a{color:var(--gold);text-decoration:none;margin-left:12px;cursor:pointer;border-bottom:1px dashed var(--gold)}
+.era-tools .actions a:hover{color:var(--chalk)}
+
+/* Top bar start nav */
+.start-nav{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:24px 0 10px}
+
+/* ---- Draft Layout ---- */
+.scorebar{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:flex-end;justify-content:space-between;
+  border-bottom:2px solid var(--line);padding-bottom:14px;margin-bottom:18px}
+.scorebar .team{font-size:clamp(1.5rem,5vw,2.4rem)}
+.tiny{font-size:.72rem;color:var(--chalk-dim);font-family:"Oswald";letter-spacing:.15em;text-transform:uppercase}
+.counter{font-family:"Anton";font-size:clamp(1.4rem,4vw,2rem);color:var(--gold);line-height:1}
+
+.grid2{display:grid;grid-template-columns:320px 1fr;gap:24px;align-items:start}
+@media(max-width:820px){.grid2{grid-template-columns:1fr;gap:18px}}
+
+/* Lineup Card */
+.lineupcard{background:rgba(0,0,0,.18);border:1px solid var(--line);border-radius:10px;padding:14px 14px 10px}
+.lineupcard h3{font-size:1.05rem;color:var(--gold);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+.slot{display:flex;align-items:center;justify-content:space-between;padding:6px 6px;border-bottom:1px dashed rgba(239,233,214,.14);font-size:.9rem}
+.slot:last-child{border-bottom:none}
+.slot-main{display:flex;align-items:center;gap:8px;overflow:hidden}
+.slot .pos{font-family:"Oswald";font-weight:700;color:var(--blue);width:30px;flex:none;font-size:.82rem}
+.slot .nm{color:var(--chalk);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot .nm.open{color:var(--chalk-dim);font-style:italic;opacity:.7}
+.slot.on{background:rgba(220,180,90,.09);border-radius:4px}
+.slot .dfa-btn{font-family:"Oswald";font-size:.65rem;background:rgba(226,106,85,.18);border:1px solid var(--red);color:var(--red);padding:2px 6px;border-radius:4px;cursor:pointer;letter-spacing:.05em;text-transform:uppercase;transition:all .1s}
+.slot .dfa-btn:hover{background:var(--red);color:#1c130f}
+.divlabel{font-family:"Oswald";letter-spacing:.2em;font-size:.66rem;color:var(--chalk-dim);
+  text-transform:uppercase;margin:10px 0 4px;border-top:1px solid rgba(239,233,214,.12);padding-top:8px}
+
+/* Special Mode Badges */
+.mendoza-tracker{background:rgba(226,106,85,.15);border:1px solid var(--red);border-radius:6px;padding:6px 10px;margin-bottom:10px;font-family:"Oswald";font-size:.82rem;display:flex;align-items:center;justify-content:space-between}
+.mendoza-tracker .m-val{color:var(--gold);font-weight:700}
+
+/* Pool Scouting Board */
+.scout-board{background:rgba(0,0,0,.15);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.pool-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.pool-head .src{font-size:clamp(1.25rem,3.6vw,1.85rem)}
+.pool-head .src .yr{color:var(--gold)}
+.team-badge{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:6px;font-family:"Oswald";font-size:.76rem;letter-spacing:.08em;text-transform:uppercase;background:rgba(0,0,0,.3);border:1px solid var(--line);margin-left:8px;vertical-align:middle}
+.team-badge.bad-team{border-color:var(--red);color:var(--red);background:rgba(226,106,85,.12)}
+.team-badge.good-team{border-color:var(--emerald);color:var(--emerald);background:rgba(78,168,109,.12)}
+.team-badge.avg-team{border-color:var(--chalk-dim);color:var(--chalk-dim)}
+
+.draft-resources{display:flex;align-items:center;gap:10px}
+.res-pill{background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:8px;padding:5px 10px;text-align:center}
+.res-pill .res-val{font-family:"Anton";font-size:1.15rem;color:var(--gold);line-height:1;margin-top:2px}
+
+/* Futility Lore Banner */
+.futility-lore-box{background:rgba(0,0,0,.2);border-left:3px solid var(--gold);padding:8px 12px;margin:8px 0 12px;border-radius:0 6px 6px 0;font-size:.8rem;line-height:1.4;color:var(--chalk-dim)}
+.futility-lore-box b{color:var(--gold)}
+
+/* Pool Cards Grid */
+.poolgrp{margin-bottom:18px}
+.poolgrp h4{font-family:"Oswald";font-weight:600;letter-spacing:.12em;text-transform:uppercase;
+  font-size:.76rem;color:var(--chalk-dim);margin:14px 0 8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(154px,1fr));gap:9px}
+
+.pcard{position:relative;text-align:left;background:var(--card-bg);
+  border:1px solid var(--line);border-radius:9px;padding:11px 12px;cursor:pointer;color:var(--chalk);
+  font-family:"Courier Prime";transition:transform .08s,border-color .1s,background .1s;min-height:68px}
+.pcard:hover:not(.dead){transform:translateY(-2px);border-color:var(--gold)}
+.pcard .nm{font-weight:700;font-size:.96rem;line-height:1.15;padding-right:32px}
+.pcard .meta{margin-top:6px;font-size:.7rem;color:var(--chalk-dim);font-family:"Oswald";letter-spacing:.1em;text-transform:uppercase}
+.pcard .tag{position:absolute;top:9px;right:9px;font-family:"Oswald";font-size:.62rem;font-weight:700;
+  letter-spacing:.12em;color:var(--board2);background:var(--blue);padding:2px 6px;border-radius:4px}
+.pcard .tag.sp{background:var(--gold)} .pcard .tag.rp{background:var(--blue)} .pcard .tag.cl{background:var(--red);color:#1c130f}
+.pcard .qmark{position:absolute;bottom:8px;right:10px;font-family:"Anton";color:rgba(239,233,214,.16);font-size:1.5rem}
+.pcard.dead{opacity:.32;cursor:not-allowed;filter:grayscale(.4)}
+.pcard.dead .qmark{content:""}
+
+.peekbtn{position:absolute;bottom:7px;right:8px;font-family:"Oswald";font-size:.66rem;font-weight:600;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--gold);background:rgba(220,180,90,.12);
+  border:1px solid rgba(220,180,90,.45);border-radius:6px;padding:3px 7px;cursor:pointer;z-index:2}
+.peekbtn:hover{background:var(--gold);color:var(--board2)}
+.pcard.peeked{border-color:rgba(220,180,90,.55);background:linear-gradient(170deg,#33422f,#283626)}
+.peekline{margin-top:8px;font-family:"Courier Prime";font-size:.82rem;font-weight:700;color:var(--gold);
+  letter-spacing:.01em;border-top:1px dashed rgba(220,180,90,.3);padding-top:6px}
+
+/* ---- Reveal Screen ---- */
+.reveal-head{text-align:center;margin:8px 0 10px}
+.bigscore{font-family:"Anton";font-size:clamp(3.5rem,16vw,7.5rem);line-height:.9;color:var(--chalk)}
+.bigscore .w{color:var(--chalk)} .bigscore .l{color:var(--red)}
+.verdict{font-family:"Oswald";text-transform:uppercase;letter-spacing:.06em;font-size:clamp(1rem,3.4vw,1.45rem);
+  color:var(--gold);margin:10px 0 4px;max-width:740px;margin-left:auto;margin-right:auto;line-height:1.3}
+.verdict.bad{color:var(--red)}
+.boxline{font-size:.88rem;color:var(--chalk-dim);margin:10px 0}
+.pb{font-family:"Oswald";letter-spacing:.1em;text-transform:uppercase;font-size:.82rem;color:var(--blue);margin:6px 0 14px}
+
+/* Month-by-Month 162-Game Collapse Timeline */
+.timeline-section{background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:16px auto;max-width:760px}
+.timeline-section h3{font-size:1.05rem;color:var(--red);margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
+.months-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.month-card{background:rgba(0,0,0,.25);border:1px solid rgba(239,233,214,.15);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between}
+.month-card .m-head{display:flex;justify-content:space-between;align-items:center;font-family:"Oswald";font-size:.88rem;margin-bottom:4px}
+.month-card .m-head .m-name{color:var(--gold);font-weight:700;text-transform:uppercase}
+.month-card .m-head .m-rec{font-family:"Anton";color:var(--chalk);font-size:1.05rem}
+.month-card .m-head .m-rec .w{color:var(--chalk)} .month-card .m-head .m-rec .l{color:var(--red)}
+.month-card .m-event{font-size:.76rem;color:var(--chalk-dim);line-height:1.35;margin-top:4px}
+.month-card .m-stats{font-size:.72rem;color:var(--chalk);margin-top:4px;font-family:"Courier Prime"}
+.month-card .m-action{margin-top:8px;border-top:1px dashed rgba(239,233,214,.12);padding-top:6px;display:flex;justify-content:flex-end}
+
+/* 7-Game Showdown Simulator */
+.showdown-section{background:rgba(0,0,0,.25);border:1.5px solid var(--gold);border-radius:12px;padding:18px 20px;margin:18px auto;max-width:760px}
+.showdown-section h3{font-size:1.2rem;color:var(--gold);margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.showdown-desc{font-size:.8rem;color:var(--chalk-dim);margin-bottom:12px}
+.showdown-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.showdown-select{background:var(--board3);color:var(--chalk);border:1px solid var(--gold);padding:8px 12px;border-radius:6px;font-family:"Oswald";font-size:.88rem}
+.series-board{background:rgba(0,0,0,.35);border:1px solid rgba(239,233,214,.2);border-radius:8px;padding:14px;display:none}
+.series-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(239,233,214,.15);padding-bottom:8px;margin-bottom:10px}
+.series-score{font-family:"Anton";font-size:1.35rem;letter-spacing:.05em}
+.game-logs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:10px}
+.game-log-item{background:rgba(239,233,214,.06);border-radius:6px;padding:8px 10px;font-size:.76rem;line-height:1.35;display:flex;flex-direction:column;justify-content:space-between}
+.game-log-item .g-title{font-family:"Oswald";font-weight:700;color:var(--gold)}
+.game-log-item .g-actions{margin-top:6px;display:flex;gap:6px}
+
+/* Disasters Ticker */
+.ticker-box{background:rgba(0,0,0,.25);border:1px solid rgba(226,106,85,.4);border-radius:10px;padding:14px 18px;margin:16px auto;max-width:760px}
+.ticker-box h3{font-size:.95rem;color:var(--red);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.ticker-item{font-size:.86rem;color:var(--chalk);margin:6px 0;padding-left:14px;border-left:2px solid var(--red);line-height:1.4}
+.ticker-date{font-family:"Oswald";color:var(--gold);font-weight:600;margin-right:6px}
+
+/* Scouting the Wreckage */
+.scout{background:rgba(0,0,0,.18);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:16px auto;max-width:760px}
+.scout h3{font-size:1.05rem;color:var(--gold);margin-bottom:8px}
+.scout p{margin:.45em 0;font-size:.92rem;line-height:1.45}
+
+/* Card Flips */
+.flipgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:11px;margin:20px 0}
+.flip{perspective:900px;height:124px}
+.flip-in{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.flip.done .flip-in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:9px;padding:10px 11px;border:1px solid var(--line)}
+.face.front{background:var(--card-bg);display:flex;flex-direction:column;justify-content:space-between}
+.face.front .nm{font-weight:700;font-size:.92rem}
+.face.front .pos{font-family:"Oswald";font-size:.66rem;letter-spacing:.12em;color:var(--chalk-dim);text-transform:uppercase}
+.face.back{transform:rotateY(180deg);background:#efe9d6;color:#23332b;font-family:"Courier Prime"}
+.face.back .nm{font-weight:700;font-size:.84rem;line-height:1.05}
+.face.back .src{font-size:.62rem;color:#6b6450;margin-bottom:5px}
+.statline{font-size:.72rem;margin:1px 0;display:flex;justify-content:space-between}
+.statline b{font-weight:700}
+.stamp{position:absolute;bottom:6px;right:8px;font-family:"Anton";font-size:.64rem;letter-spacing:.04em;
+  border:2px solid #a6342b;color:#a6342b;padding:1px 5px;transform:rotate(-7deg);text-transform:uppercase;border-radius:3px}
+.stamp.good{border-color:#1e6b3a;color:#1e6b3a}
+.stamp.neutral{border-color:#706030;color:#706030}
+
+.foot{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:24px 0 36px}
+.credit{text-align:center;font-size:.72rem;color:var(--chalk-dim);margin-top:14px;line-height:1.6;max-width:700px;margin-left:auto;margin-right:auto}
+
+/* ---- Modals & Overlays ---- */
+.modal-overlay{position:fixed;inset:0;background:rgba(10,18,14,.90);backdrop-filter:blur(4px);z-index:100;display:flex;align-items:center;justify-content:center;padding:14px}
+.modal-box{background:var(--board2);border:1.5px solid var(--line);border-radius:14px;max-width:740px;width:100%;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.6)}
+.modal-box.wide{max-width:980px}
+.modal-head{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;background:rgba(0,0,0,.25)}
+.modal-head h2{font-size:1.35rem;color:var(--gold);display:flex;align-items:center;gap:8px}
+.modal-close{background:transparent;border:none;color:var(--chalk-dim);font-size:1.5rem;cursor:pointer;line-height:1}
+.modal-close:hover{color:var(--chalk)}
+.modal-body{padding:16px 18px;overflow-y:auto;flex:1}
+
+/* ================= AUTHENTIC BASEBALL SCOREBOOK STYLING ================= */
+.scorebook-container{background:var(--paper);color:#222;border:2px solid #8c826e;border-radius:8px;padding:12px;font-family:"Courier Prime",monospace;box-shadow:inset 0 0 30px rgba(0,0,0,.15);overflow-x:auto}
+.sb-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;border-bottom:2px solid #333;padding-bottom:8px;margin-bottom:10px}
+.sb-title{font-family:"Anton";font-size:1.4rem;color:#1c241e;letter-spacing:.03em;text-transform:uppercase}
+.sb-meta{font-family:"Oswald";font-size:.8rem;color:#555;letter-spacing:.05em}
+
+/* Line Score Table */
+.linescore-table{width:100%;border-collapse:collapse;margin-bottom:12px;font-family:"Oswald",sans-serif;font-size:.88rem;text-align:center;background:#fff;border:1px solid #999}
+.linescore-table th, .linescore-table td{border:1px solid #bbb;padding:4px 6px}
+.linescore-table th{background:#e8e1cf;font-weight:700;color:#333;font-size:.78rem}
+.linescore-table .t-name{text-align:left;font-weight:700;font-family:"Anton";padding-left:10px;font-size:.95rem}
+.linescore-table .tot{font-weight:700;background:#f0ebd8}
+
+/* Scorebook Tabs */
+.sb-tabs{display:flex;gap:6px;margin-bottom:10px}
+.sb-tab{background:#ddd;border:1px solid #aaa;color:#444;font-family:"Oswald";text-transform:uppercase;font-size:.8rem;padding:6px 14px;border-radius:6px 6px 0 0;cursor:pointer}
+.sb-tab.active{background:#fff;border-bottom-color:#fff;color:#111;font-weight:700}
+
+/* Scorebook Grid */
+.sb-grid{width:100%;border-collapse:collapse;background:#fff;border:2px solid #333;min-width:760px}
+.sb-grid th{background:#e2dac5;border:1px solid var(--paper-line);padding:5px 4px;font-family:"Oswald";font-size:.75rem;text-transform:uppercase;color:#333}
+.sb-grid td{border:1px solid var(--paper-line);padding:2px;vertical-align:top}
+.sb-player-col{width:160px;padding:6px!important;background:#faf8f0}
+.sb-p-name{font-weight:700;font-size:.84rem;color:#111;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-p-pos{font-family:"Oswald";font-size:.72rem;color:#666;font-weight:600}
+.sb-p-stat{font-size:.68rem;color:#888;margin-top:2px}
+
+/* Individual Inning At-Bat Cell */
+.sb-atbat{width:56px;height:56px;position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:2px}
+.sb-diamond-svg{position:absolute;inset:4px;width:calc(100% - 8px);height:calc(100% - 8px);pointer-events:none}
+.sb-notation{position:relative;z-index:2;font-family:"Anton",sans-serif;font-size:.75rem;color:var(--ink-blue);line-height:1;text-align:center;margin-top:14px}
+.sb-notation.strikeout{color:var(--ink-red);font-size:.9rem}
+.sb-notation.hit{color:#1e6b3a;font-weight:700}
+.sb-notation.walk{color:#0d47a1}
+.sb-notation.error{color:var(--ink-red);font-weight:700}
+.sb-out-badge{position:absolute;bottom:2px;right:2px;font-family:"Oswald";font-size:.62rem;color:var(--ink-red);font-weight:700}
+.sb-spray-dot{position:absolute;width:4px;height:4px;border-radius:50%;background:#e26a55}
+
+/* Bottom summary rows (R, H, E, LOB) */
+.sb-summary-row td{background:#f3eedc;font-family:"Oswald";font-size:.74rem;font-weight:700;text-align:center;padding:4px}
+.sb-summary-row .label{color:#444;text-align:right;padding-right:8px}
+
+/* Pitching Table */
+.sb-pitch-table{width:100%;border-collapse:collapse;margin-top:12px;background:#fff;border:1px solid #999;font-size:.76rem}
+.sb-pitch-table th{background:#e8e1cf;border:1px solid #bbb;padding:4px 6px;font-family:"Oswald";text-transform:uppercase}
+.sb-pitch-table td{border:1px solid #ccc;padding:4px 6px;text-align:center}
+.sb-pitch-table .p-nm{text-align:left;font-weight:700}
+
+/* Leaderboard Table */
+.lb-table{width:100%;border-collapse:collapse;font-size:.88rem}
+.lb-table th{font-family:"Oswald";letter-spacing:.12em;text-transform:uppercase;font-size:.72rem;color:var(--chalk-dim);text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+.lb-table td{padding:9px 6px;border-bottom:1px dashed rgba(239,233,214,.12)}
+.lb-table tr:hover td{background:rgba(239,233,214,.05)}
+.lb-rank{font-family:"Anton";color:var(--gold);font-size:1rem;width:34px}
+.lb-record{font-family:"Anton";font-size:1.05rem;color:var(--chalk)}
+.lb-record .w{color:var(--chalk)} .lb-record .l{color:var(--red)}
+.lb-badge{font-family:"Oswald";font-size:.65rem;text-transform:uppercase;padding:2px 5px;border-radius:4px;background:rgba(239,233,214,.1);color:var(--chalk-dim);margin-left:4px}
+.lb-badge.easy{border:1px solid var(--emerald);color:var(--emerald)}
+.lb-badge.hard{border:1px solid var(--red);color:var(--red)}
+
+/* Trophy / Achievement Cards */
+.trophy-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.trophy-card{background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;transition:border-color .12s}
+.trophy-card.unlocked{border-color:var(--gold);background:rgba(220,180,90,.1)}
+.trophy-card .t-icon{font-size:1.5rem}
+.trophy-card .t-title{font-family:"Anton";font-size:1rem;color:var(--chalk)}
+.trophy-card.unlocked .t-title{color:var(--gold)}
+.trophy-card .t-desc{font-size:.76rem;color:var(--chalk-dim);line-height:1.3}
+.trophy-card .t-status{font-family:"Oswald";font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;margin-top:4px}
+.trophy-card.unlocked .t-status{color:var(--gold)}
+.trophy-card:not(.unlocked) .t-status{color:rgba(239,233,214,.3)}
+
+/* Worst Possible Team Modal */
+.worst-team-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin:14px 0}
+.worst-player-card{background:rgba(0,0,0,.3);border:1px solid rgba(226,106,85,.3);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.worst-player-card .w-pos{font-family:"Oswald";font-size:.72rem;color:var(--red);text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.worst-player-card .w-name{font-weight:700;font-size:.95rem;color:var(--chalk)}
+.worst-player-card .w-team{font-size:.74rem;color:var(--gold);margin-bottom:2px}
+.worst-player-card .w-stat{font-family:"Courier Prime";font-size:.78rem;color:var(--chalk-dim)}
+.worst-player-card .w-stat b{color:var(--red)}
+.worst-comparison-banner{background:linear-gradient(180deg,#241414,#160b0b);border:1.5px solid var(--red);border-radius:10px;padding:14px 18px;margin-bottom:16px;display:flex;justify-content:space-around;align-items:center;flex-wrap:wrap;gap:14px}
+.worst-comparison-col{text-align:center}
+.worst-comparison-col .c-label{font-family:"Oswald";font-size:.75rem;text-transform:uppercase;color:var(--chalk-dim);letter-spacing:.08em}
+.worst-comparison-col .c-rec{font-family:"Anton";font-size:1.6rem}
+.worst-comparison-col .c-rec.actual{color:var(--gold)}
+.worst-comparison-col .c-rec.optimal{color:var(--red)}
+
+/* Retro Card Canvas Modal */
+.card-preview-container{text-align:center;margin:10px 0}
+#cardCanvas{max-width:100%;height:auto;border-radius:8px;box-shadow:0 8px 30px rgba(0,0,0,.7);border:2px solid var(--line)}
+
+/* Toast feedback */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--board3);border:1.5px solid var(--gold);color:var(--chalk);padding:10px 18px;border-radius:8px;font-family:"Oswald";font-size:.9rem;letter-spacing:.05em;z-index:200;box-shadow:0 6px 20px rgba(0,0,0,.5);animation:fadeIn .2s}
+@keyframes fadeIn{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+
+@media (prefers-reduced-motion:reduce){.flip-in{transition:none}.btn{transition:none}}
+</style>
+</head>

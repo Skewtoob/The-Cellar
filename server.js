@@ -67,20 +67,23 @@ app.get('/api/leaderboard', (req, res) => {
 // API: Submit Leaderboard Entry
 app.post('/api/leaderboard', (req, res) => {
   try {
-    const { team, wins, losses, difficulty, era, worstHitter, worstPitcher } = req.body;
-    if (typeof wins !== 'number' || typeof losses !== 'number' || !team) {
+    const { team, teamName, wins, losses, difficulty, era, worstHitter, worstBatter, worstPitcher } = req.body;
+    const finalTeam = team || teamName;
+    if (typeof wins !== 'number' || typeof losses !== 'number' || !finalTeam) {
       return res.status(400).json({ error: 'Invalid entry payload' });
     }
 
-    const sanitizedTeam = String(team).trim().slice(0, 40) || 'The Cellar Dwellers';
+    const sanitizedTeam = String(finalTeam).trim().slice(0, 40) || 'The Cellar Dwellers';
     const entry = {
       id: 'cellar-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
       team: sanitizedTeam,
+      teamName: sanitizedTeam,
       wins: Math.max(0, Math.min(162, Math.round(wins))),
       losses: Math.max(0, Math.min(162, Math.round(losses))),
       difficulty: String(difficulty || 'Veteran').slice(0, 20),
       era: String(era || 'All-Time').slice(0, 40),
-      worstHitter: String(worstHitter || '—').slice(0, 80),
+      worstHitter: String(worstHitter || worstBatter || '—').slice(0, 80),
+      worstBatter: String(worstHitter || worstBatter || '—').slice(0, 80),
       worstPitcher: String(worstPitcher || '—').slice(0, 80),
       date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
     };

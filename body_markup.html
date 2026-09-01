@@ -1,0 +1,418 @@
+<body>
+<div class="wrap">
+
+<!-- ================= START SCREEN ================= -->
+<section id="screen-start">
+  <div class="hero">
+    <h1>THE CELLAR</h1>
+    <div class="sub">The Blind Draft for the Worst Baseball Team in History</div>
+  </div>
+
+  <div class="scroll-rules">
+    <p>You are the General Manager tasked with executing the most cosmically disastrous baseball campaign ever witnessed. You will blind-draft <b>16 historical players</b> across 16 random MLB teams spanning <b id="yrspan">1877–2025</b>.</p>
+    <p>For each team, you draft <b>one player</b>. You only see their name, position, and historic team. Their true batting and pitching statistics remain hidden until the season reveal.</p>
+  </div>
+
+  <div class="goal-badge">The goal is to go 0–162.</div>
+  <p class="note" style="max-width:620px">Nobody in MLB history has done it. The 1899 Cleveland Spiders came closest at 20–134. Beat them.</p>
+
+  <!-- Franchise Name -->
+  <div style="margin:20px 0 16px">
+    <span class="label">1. Name your franchise</span>
+    <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+      <input id="teamname" type="text" maxlength="34" placeholder="The Cellar Dwellers" value="">
+      <button type="button" class="btn ghost sm" id="btnRandomName" style="font-family:'Oswald';letter-spacing:.06em;text-transform:uppercase;font-size:.82rem;padding:.55em .85em">🎲 Random Name</button>
+    </div>
+  </div>
+
+  <!-- Game Mode / Difficulty Configuration -->
+  <div class="config-section">
+    <div class="config-title">
+      <span>2. Select Game Mode & Scouting Rules</span>
+    </div>
+    <div class="diff-grid" id="diffGrid">
+      <div class="diff-card active" data-diff="rookie">
+        <div class="diff-name"><span style="color:var(--emerald)">Rookie Tanker</span> <span>🟢</span></div>
+        <div class="diff-desc">More scouting intel & mulligans. Perfect for a fun, controlled tank.</div>
+        <div class="diff-perks">
+          <span>20 Peeks</span>
+          <span>4 Team Rerolls</span>
+          <span>1 DFA Mulligan</span>
+          <span>Team Record Clue</span>
+        </div>
+      </div>
+      <div class="diff-card" data-diff="veteran">
+        <div class="diff-name"><span style="color:var(--gold)">Veteran Tanker</span> <span>🟡</span></div>
+        <div class="diff-desc">Standard balanced challenge for seasoned baseball fans.</div>
+        <div class="diff-perks">
+          <span>12 Peeks</span>
+          <span>2 Team Rerolls</span>
+          <span>0 Mulligans</span>
+          <span>Team Record Clue</span>
+        </div>
+      </div>
+      <div class="diff-card" data-diff="hardcore">
+        <div class="diff-name"><span style="color:var(--red)">Hardcore Futility</span> <span>🔴</span></div>
+        <div class="diff-desc">Pure blind scouting. No team records, minimal peeks, no rerolls.</div>
+        <div class="diff-perks">
+          <span>5 Peeks</span>
+          <span>0 Rerolls</span>
+          <span>0 Mulligans</span>
+          <span>Blind Records</span>
+        </div>
+      </div>
+      <div class="diff-card" data-diff="daily">
+        <div class="diff-name"><span style="color:var(--blue)">Daily Cellar 📅</span> <span>⭐</span></div>
+        <div class="diff-desc">Global daily seed! Everyone worldwide gets the exact same sequence of teams.</div>
+        <div class="diff-perks">
+          <span>10 Peeks</span>
+          <span>2 Rerolls</span>
+          <span>Daily Seed</span>
+          <span id="dailyDateBadge">Today</span>
+        </div>
+      </div>
+      <div class="diff-card" data-diff="mendoza">
+        <div class="diff-name"><span style="color:#d97706">Mendoza Challenge 📉</span> <span>🪵</span></div>
+        <div class="diff-desc">Strict Rule: Every single position player must bat strictly below .200!</div>
+        <div class="diff-perks">
+          <span>15 Peeks</span>
+          <span>3 Rerolls</span>
+          <span>1 Mulligan</span>
+          <span>Sub-.200 Rule</span>
+        </div>
+      </div>
+      <div class="diff-card" data-diff="ironman">
+        <div class="diff-name"><span style="color:#a855f7">Iron Man 🕶️</span> <span>💀</span></div>
+        <div class="diff-desc">No peeks. No rerolls. No mulligans. Pure baseball memory and instincts.</div>
+        <div class="diff-perks">
+          <span>0 Peeks</span>
+          <span>0 Rerolls</span>
+          <span>0 Mulligans</span>
+          <span>Blindfold</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Decades Configuration -->
+  <div class="config-section" id="decadesConfigSection">
+    <div class="config-title">
+      <span>3. Choose Historical Decades</span>
+      <span style="color:var(--chalk-dim);font-size:.74rem" id="availTeamsCount">2,956 Teams Available</span>
+    </div>
+    <!-- Quick Presets -->
+    <div class="era-presets">
+      <button class="preset-btn active" data-preset="all">All-Time (1877–2025)</button>
+      <button class="preset-btn" data-preset="modern">Modern (1980–2025)</button>
+      <button class="preset-btn" data-preset="liveball">Live-Ball (1920–1979)</button>
+      <button class="preset-btn" data-preset="deadball">Dead-Ball (1877–1919)</button>
+      <button class="preset-btn" data-preset="90s2000s">90s & 2000s</button>
+      <button class="preset-btn" data-preset="2010s2020s">2010s & 2020s</button>
+    </div>
+    <!-- Custom Decade Toggles -->
+    <div class="decades-grid" id="decadesGrid"></div>
+    <div class="era-tools">
+      <span id="selectedDecadesSummary">All 16 decades selected</span>
+      <div class="actions">
+        <a id="btnSelectAllDecades">Select All</a>
+        <a id="btnClearDecades">Clear All</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Action Bar -->
+  <div class="start-nav">
+    <button class="btn gold" id="startBtn">Begin the tank job ▸</button>
+    <button class="btn ghost" id="btnOpenLeaderboard">👑 Hall of Shame</button>
+    <button class="btn ghost" id="btnOpenTrophies">📜 Trophy Room</button>
+  </div>
+  <p id="pbStart" class="pb"></p>
+</section>
+
+<!-- ================= DRAFT SCREEN ================= -->
+<section id="screen-draft" class="hidden">
+  <div class="scorebar">
+    <div>
+      <div class="tiny">Now drafting for</div>
+      <div class="team disp" id="dTeam">The Cellar Dwellers</div>
+      <div style="font-size:.72rem;color:var(--chalk-dim);font-family:'Oswald';letter-spacing:.08em;margin-top:2px" id="dSettings"></div>
+    </div>
+    <div style="text-align:right">
+      <div class="tiny">Roster filled</div>
+      <div class="counter"><span id="dFilled">0</span><span style="color:var(--chalk-dim)">/16</span></div>
+    </div>
+  </div>
+
+  <!-- Special Mode Alerts -->
+  <div id="mendozaBanner" class="mendoza-tracker hidden">
+    <span>📉 <b>MENDOZA CHALLENGE:</b> All position players must bat under .200!</span>
+    <span class="m-val" id="mendozaProgress">0 / 8 Hitters Drafted</span>
+  </div>
+
+  <div class="grid2">
+    <!-- Left column: Lineup Card -->
+    <div class="lineupcard" id="lineup"></div>
+
+    <!-- Right column: Team & Pool Scouting Board -->
+    <div>
+      <div class="scout-board">
+        <div class="pool-head">
+          <div>
+            <div class="src disp" id="poolSrc">—</div>
+            <div id="teamClueContainer" style="margin-top:4px"></div>
+          </div>
+          <div class="draft-resources">
+            <div class="res-pill">
+              <span class="tiny">Peeks</span>
+              <span class="res-val" id="peekCount">10</span>
+            </div>
+            <button class="btn sm gold" id="rerollBtn">🔄 Pass Team (<span id="rerollCount">2</span>)</button>
+          </div>
+        </div>
+
+        <!-- Futility Lore Quote / Tidbit -->
+        <div class="futility-lore-box" id="futilityLoreBox">
+          ⚾ <b>Futility Lore:</b> <span id="loreText">Loading baseball folklore...</span>
+        </div>
+
+        <p class="note" id="draftPromptNote">Tap a player to draft them. Spend <b>👁 peek</b> to check stats. You cannot draft the same player twice.</p>
+      </div>
+
+      <div id="pool"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= REVEAL SCREEN ================= -->
+<section id="screen-reveal" class="hidden">
+  <div class="reveal-head">
+    <div class="tiny" id="rTeam">The Cellar Dwellers — final record</div>
+    <div class="bigscore"><span class="w" id="rW">0</span><span style="color:var(--chalk-dim)">–</span><span class="l" id="rL">0</span></div>
+    <div class="verdict" id="rVerdict"></div>
+    <div class="boxline" id="rBox"></div>
+    <div class="pb" id="rPB"></div>
+  </div>
+
+  <!-- Month-by-Month 162-Game Collapse Timeline -->
+  <div class="timeline-section" id="rTimeline">
+    <h3>
+      <span>🗓️ The 162-Game Collapse — Month-by-Month Chronicle</span>
+      <button class="btn sm ghost" id="btnQuickScorebook" style="font-size:.74rem;padding:.3em .6em">📖 Opening Day Scorebook</button>
+    </h3>
+    <div class="months-grid" id="rMonthsGrid"></div>
+  </div>
+
+  <!-- Historic 7-Game Showdown Simulator -->
+  <div class="showdown-section" id="rShowdown">
+    <h3>⚔️ Historic 7-Game Showdown Simulator</h3>
+    <div class="showdown-desc">Put your drafted disaster into a simulated 7-game series against the most infamous baseball squads in history! Each game generates an authentic diamond scorebook.</div>
+    <div class="showdown-controls">
+      <select id="showdownOpponent" class="showdown-select">
+        <option value="spiders">1899 Cleveland Spiders (20–134) · All-Time Worst</option>
+        <option value="mets">1962 New York Mets (40–120) · Casey's Chumpies</option>
+        <option value="tigers">2003 Detroit Tigers (43–119) · AL Futility Mark</option>
+        <option value="whitesox">2024 Chicago White Sox (41–121) · Modern Disaster</option>
+        <option value="yankees">1927 NY Yankees (110–44) · Murderers' Row (Lethal Mismatch!)</option>
+      </select>
+      <button class="btn sm gold" id="btnRunShowdown">⚾ Simulate 7-Game Series</button>
+    </div>
+    <div class="series-board" id="seriesBoard">
+      <div class="series-head">
+        <span id="seriesTitle" style="font-family:'Oswald';font-weight:700;text-transform:uppercase">Series in progress...</span>
+        <span class="series-score" id="seriesScore">0 – 0</span>
+      </div>
+      <div class="game-logs" id="gameLogs"></div>
+    </div>
+  </div>
+
+  <!-- Disastrous Season Headlines -->
+  <div class="ticker-box" id="rTicker">
+    <h3>📰 Season Headlines from the Cellar</h3>
+    <div id="rTickerItems"></div>
+  </div>
+
+  <!-- Scouting the Wreckage & Accidental All-Star -->
+  <div class="scout" id="rScout"></div>
+
+  <!-- Roster Flip Cards -->
+  <div class="flipgrid" id="flips"></div>
+
+  <div class="foot">
+    <button class="btn gold" id="againBtn">Draft another disaster ⟳</button>
+    <button class="btn red" id="btnRevealWorstTeam" style="border-color:var(--red)">💀 Reveal Worst Possible Team</button>
+    <button class="btn emerald" id="btnOpenCardModal">📸 Vintage Baseball Card</button>
+    <button class="btn blue" id="submitScoreBtn">🏆 Submit to Hall of Shame</button>
+    <button class="btn ghost" id="copyCardBtn">📋 Copy Scorecard</button>
+    <button class="btn ghost" id="btnRevealLeaderboard">👑 Leaderboard</button>
+  </div>
+
+  <p class="credit">Real data: Lahman Baseball Database (1877–2025). Season record is a weighted Pythagorean simulation factoring realistic Plate Appearance distribution and Pitcher Innings Pitched leverage over 162 games.</p>
+</section>
+
+</div>
+
+<!-- ================= MODALS ================= -->
+
+<!-- Authentic Baseball Scorebook Modal -->
+<div id="scorebookModal" class="modal-overlay hidden">
+  <div class="modal-box wide">
+    <div class="modal-head">
+      <h2>📖 Official Baseball Scorebook</h2>
+      <button class="modal-close" id="closeScorebook">&times;</button>
+    </div>
+    <div class="modal-body" style="background:#eae4d0">
+      <div class="scorebook-container">
+        <!-- Scorebook Header -->
+        <div class="sb-header">
+          <div>
+            <div class="sb-title" id="sbGameTitle">Official Scorebook — Game 1</div>
+            <div class="sb-meta" id="sbGameMeta">The Cellar Dwellers vs 1899 Cleveland Spiders · 9 Innings</div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn sm ghost" id="btnListenGameRadio" style="color:#222;border-color:#666;font-size:.76rem">🎙️ Play Game Audio</button>
+          </div>
+        </div>
+
+        <!-- Line Score Summary -->
+        <table class="linescore-table" id="sbLineScoreTable">
+          <thead>
+            <tr id="sbLineScoreHead">
+              <th style="text-align:left;padding-left:10px">Team</th>
+              <th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th>
+              <th class="tot">R</th><th class="tot">H</th><th class="tot">E</th>
+            </tr>
+          </thead>
+          <tbody id="sbLineScoreBody"></tbody>
+        </table>
+
+        <!-- Team Scorecard Tabs -->
+        <div class="sb-tabs">
+          <button class="sb-tab active" id="tabSbTeamA">Your Franchise (Batting)</button>
+          <button class="sb-tab" id="tabSbTeamB">Opponent (Batting)</button>
+        </div>
+
+        <!-- Scorecard Table with Authentic Diamond Notations -->
+        <div style="overflow-x:auto">
+          <table class="sb-grid" id="sbMainGrid">
+            <thead>
+              <tr id="sbGridHead">
+                <th style="width:160px;text-align:left;padding-left:8px">Batting Order</th>
+                <th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th>
+                <th style="width:40px">AB</th><th style="width:40px">R</th><th style="width:40px">H</th><th style="width:40px">RBI</th>
+              </tr>
+            </thead>
+            <tbody id="sbGridBody"></tbody>
+            <tfoot id="sbGridFoot"></tfoot>
+          </table>
+        </div>
+
+        <!-- Pitching Lines -->
+        <table class="sb-pitch-table">
+          <thead>
+            <tr>
+              <th style="text-align:left;padding-left:8px">Pitcher</th>
+              <th>IP</th><th>H</th><th>R</th><th>ER</th><th>BB</th><th>SO</th><th>HR</th><th>Notes</th>
+            </tr>
+          </thead>
+          <tbody id="sbPitchBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Vintage Retro Baseball Card Modal -->
+<div id="cardModal" class="modal-overlay hidden">
+  <div class="modal-box" style="max-width:540px">
+    <div class="modal-head">
+      <h2>📸 1980s Retro Baseball Card</h2>
+      <button class="modal-close" id="closeCardModal">&times;</button>
+    </div>
+    <div class="modal-body" style="text-align:center">
+      <p class="note" style="margin-top:0">A vintage wax-pack souvenir commemorating your franchise's historic collapse.</p>
+      <div class="card-preview-container">
+        <canvas id="cardCanvas" width="600" height="840"></canvas>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap">
+        <button class="btn gold sm" id="btnDownloadCard">📥 Download Card (.PNG)</button>
+        <button class="btn blue sm" id="btnCopyCardImage">📋 Copy Card Image</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Leaderboard Modal -->
+<div id="leaderboardModal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2>👑 Global Hall of Shame</h2>
+      <button class="modal-close" id="closeLeaderboard">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p class="note" style="margin-top:0">The worst teams ever drafted across all players. Rank is ordered by fewest wins.</p>
+      <div style="overflow-x:auto">
+        <table class="lb-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Record</th>
+              <th>Franchise</th>
+              <th>Era / Diff</th>
+              <th>Worst Batter</th>
+              <th>Worst Pitcher</th>
+            </tr>
+          </thead>
+          <tbody id="lbTableBody">
+            <tr><td colspan="6" style="text-align:center;padding:20px;color:var(--chalk-dim)">Loading records...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Trophy Room Modal -->
+<div id="trophyModal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2>📜 The Trophy Room of Futility</h2>
+      <button class="modal-close" id="closeTrophies">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p class="note" style="margin-top:0">Career milestones in the pursuit of absolute baseball catastrophe.</p>
+      <div class="trophy-grid" id="trophyGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Worst Possible Team Modal -->
+<div id="worstTeamModal" class="modal-overlay hidden">
+  <div class="modal-box wide">
+    <div class="modal-head">
+      <h2>💀 The Worst Possible Lineup & Staff</h2>
+      <button class="modal-close" id="closeWorstTeam">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="worst-comparison-banner">
+        <div class="worst-comparison-col">
+          <div class="c-label">Your Drafted Record</div>
+          <div class="c-rec actual" id="wcActualRec">0–0</div>
+          <div style="font-size:.75rem;color:var(--chalk-dim)" id="wcActualStats">—</div>
+        </div>
+        <div style="font-size:1.8rem;color:var(--chalk-dim)">vs</div>
+        <div class="worst-comparison-col">
+          <div class="c-label">Absolute Worst Possible Roster</div>
+          <div class="c-rec optimal" id="wcOptimalRec">0–0</div>
+          <div style="font-size:.75rem;color:var(--chalk-dim)" id="wcOptimalStats">—</div>
+        </div>
+      </div>
+      <p class="note" style="margin-top:0" id="worstTeamExplanation">
+        If you had drafted the lowest OPS hitters for every open position and highest ERA pitchers from the exact historical teams you selected during your draft:
+      </p>
+      <div class="worst-team-grid" id="worstTeamGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div id="toast" class="toast hidden"></div>
