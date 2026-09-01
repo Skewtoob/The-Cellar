@@ -3,19 +3,15 @@ import sys
 import json
 
 def build():
-    with open('index.html', 'r', encoding='utf-8') as f:
-        html = f.read()
-
-    gamedata_tag = '<script id="gamedata" type="application/json">'
-    gamedata_idx = html.find(gamedata_tag)
-    gamedata_end_tag = '</script>'
-    gamedata_end_idx = html.find(gamedata_end_tag, gamedata_idx)
-
-    if gamedata_idx == -1:
-        print("Could not find gamedata script tag!")
+    # Read gamedata directly from data/gamedata.json
+    if os.path.exists('data/gamedata.json'):
+        with open('data/gamedata.json', 'r', encoding='utf-8') as f:
+            json_str = f.read().strip()
+    else:
+        print("data/gamedata.json not found!")
         sys.exit(1)
 
-    json_data_block = html[gamedata_idx:gamedata_end_idx + len(gamedata_end_tag)]
+    json_data_block = f'<script id="gamedata" type="application/json">{json_str}</script>'
 
     # Read our separate template parts
     with open('head_and_styles.html', 'r', encoding='utf-8') as f:
