@@ -234,6 +234,35 @@ body.theme-tennis::before {
   background-size: 72px 144px, 100% 144px;
 }
 
+/* ================= WOMEN'S TENNIS (BJK CUP / VIOLET COURT) ================= */
+body.theme-wtennis {
+  --board:#281b3b;        /* Night session indigo violet */
+  --board2:#1a1027;       /* deep stadium shadow */
+  --board3:#0d0714;       /* court perimeter */
+  --chalk:#f8f9fa;        /* pristine baseline white */
+  --chalk-dim:#c8b6e2;    /* optic violet chalk */
+  --red:#f72585;          /* neon fault indicator */
+  --gold:#ffd166;         /* championship trophy gold */
+  --blue:#4cc9f0;         /* hardcourt blue */
+  --grass:#7209b7;        /* royal court purple */
+  --line:rgba(248,249,250,.28);
+  --card-bg:linear-gradient(170deg,#392454,#201433);
+  --emerald:#4895ef;
+  --paper:#faf5ff;        /* sleek tour scorecard */
+  --paper-line:#d8cbe8;
+  --ink-blue:#10002b;
+  --ink-red:#b5179e;
+  --ink-pencil:#241b2f;
+  background: radial-gradient(120% 120% at 50% -10%, #3d225c 0%, #281b3b 44%, #11091b 100%);
+}
+
+body.theme-wtennis::before {
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.08;
+  background-image: repeating-linear-gradient(90deg, #fff 0, #fff 2px, transparent 2px, transparent 64px),
+                    repeating-linear-gradient(0deg, #fff 0, #fff 2px, transparent 2px, transparent 128px);
+  background-size: 64px 128px, 100% 128px;
+}
+
 /* ================= GOLF FAIRWAY & RYDER CUP THEME ================= */
 body.theme-golf {
   --board:#1e3524;        /* Augusta fairways emerald */
@@ -261,6 +290,35 @@ body.theme-golf::before {
   background-image: radial-gradient(circle at 50% 50%, #dda15e 0 2px, transparent 3px),
                     repeating-linear-gradient(45deg, #fff 0, #fff 1px, transparent 1px, transparent 40px);
   background-size: 80px 80px, 40px 40px;
+}
+
+/* ================= WOMEN'S GOLF (SOLHEIM CUP & HEATHER LINKS) ================= */
+body.theme-wgolf {
+  --board:#16323a;        /* Solheim Scottish Links teal */
+  --board2:#0d1e23;       /* deep fescue rough */
+  --board3:#060e11;       /* links coast shadow */
+  --chalk:#f9fbfc;        /* flagstick ivory */
+  --chalk-dim:#9fc2cc;    /* seaside mist */
+  --red:#e63946;          /* hazard pin */
+  --gold:#f4a261;         /* links dunes gold */
+  --blue:#00b4d8;         /* coastal water hazard */
+  --grass:#2a9d8f;        /* rolling fairway emerald */
+  --line:rgba(249,251,252,.28);
+  --card-bg:linear-gradient(170deg,#1f444f,#122930);
+  --emerald:#2a9d8f;
+  --paper:#f7fbfb;        /* Solheim official card */
+  --paper-line:#b8d3d9;
+  --ink-blue:#053f5c;
+  --ink-red:#9d0208;
+  --ink-pencil:#162529;
+  background: radial-gradient(120% 120% at 50% -10%, #234c57 0%, #16323a 44%, #091519 100%);
+}
+
+body.theme-wgolf::before {
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.07;
+  background-image: radial-gradient(circle at 50% 50%, #f4a261 0 2px, transparent 3px),
+                    repeating-linear-gradient(45deg, #fff 0, #fff 1px, transparent 1px, transparent 36px);
+  background-size: 72px 72px, 36px 36px;
 }
 
 *{box-sizing:border-box}

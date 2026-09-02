@@ -61,12 +61,26 @@ def build():
     else:
         tennis_json_str = "{}"
 
+    # Read Women's Tennis gamedata
+    if os.path.exists('data/wtennis_gamedata.json'):
+        with open('data/wtennis_gamedata.json', 'r', encoding='utf-8') as f:
+            wtennis_json_str = f.read().strip()
+    else:
+        wtennis_json_str = "{}"
+
     # Read Golf gamedata
     if os.path.exists('data/golf_gamedata.json'):
         with open('data/golf_gamedata.json', 'r', encoding='utf-8') as f:
             golf_json_str = f.read().strip()
     else:
         golf_json_str = "{}"
+
+    # Read Women's Golf gamedata
+    if os.path.exists('data/wgolf_gamedata.json'):
+        with open('data/wgolf_gamedata.json', 'r', encoding='utf-8') as f:
+            wgolf_json_str = f.read().strip()
+    else:
+        wgolf_json_str = "{}"
 
     json_data_block = (
         f'<script id="mlb_gamedata" type="application/json">{mlb_json_str}</script>\n'
@@ -77,7 +91,9 @@ def build():
         f'<script id="soccer_gamedata" type="application/json">{soccer_json_str}</script>\n'
         f'<script id="wsoccer_gamedata" type="application/json">{wsoccer_json_str}</script>\n'
         f'<script id="tennis_gamedata" type="application/json">{tennis_json_str}</script>\n'
+        f'<script id="wtennis_gamedata" type="application/json">{wtennis_json_str}</script>\n'
         f'<script id="golf_gamedata" type="application/json">{golf_json_str}</script>\n'
+        f'<script id="wgolf_gamedata" type="application/json">{wgolf_json_str}</script>\n'
         f'<script id="gamedata" type="application/json">{mlb_json_str}</script>'
     )
 
@@ -98,7 +114,9 @@ def build():
         'js/soccer_engine.js',
         'js/wsoccer_engine.js',
         'js/tennis_engine.js',
+        'js/wtennis_engine.js',
         'js/golf_engine.js',
+        'js/wgolf_engine.js',
         'js/scorebook_renderer.js',
         'js/app_main.js'
     ]

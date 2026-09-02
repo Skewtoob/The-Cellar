@@ -1035,6 +1035,7 @@ function drawVintageSouvenirCard(canvas, sport, teamName, recordStr, players, ra
   const H = canvas.height;
 
   ctx.clearRect(0, 0, W, H);
+  players = Array.isArray(players) ? players : [];
 
   if (sport === 'nfl') {
     // Gridiron Turf Football Card Style
@@ -1498,34 +1499,35 @@ function drawVintageSouvenirCard(canvas, sport, teamName, recordStr, players, ra
     ctx.fillText("CELLAR SHIELD", 0, 8);
     ctx.restore();
 
-  } else if (sport === 'tennis') {
-    // Vintage Wimbledon Grass & Clay Tennis Card
-    ctx.fillStyle = '#17231a';
+  } else if (sport === 'tennis' || sport === 'wtennis') {
+    // Vintage Wimbledon / BJK Cup Grass & Clay Tennis Card
+    const isW = sport === 'wtennis';
+    ctx.fillStyle = isW ? '#251224' : '#17231a';
     ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = '#223829';
+    ctx.fillStyle = isW ? '#3d1c3a' : '#223829';
     ctx.fillRect(18, 18, W - 36, H - 36);
 
-    ctx.strokeStyle = '#e9c46a';
+    ctx.strokeStyle = isW ? '#f72585' : '#e9c46a';
     ctx.lineWidth = 3;
     ctx.strokeRect(26, 26, W - 52, H - 52);
 
-    ctx.fillStyle = '#0f1711';
+    ctx.fillStyle = isW ? '#170b16' : '#0f1711';
     ctx.fillRect(40, 40, W - 80, 80);
-    ctx.strokeStyle = '#e76f51';
+    ctx.strokeStyle = isW ? '#4cc9f0' : '#e76f51';
     ctx.strokeRect(40, 40, W - 80, 80);
 
-    ctx.fillStyle = '#e9c46a';
+    ctx.fillStyle = isW ? '#f72585' : '#e9c46a';
     ctx.font = 'bold 34px "Anton", sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText("DAVIS CUP CELLAR SQUAD", W / 2, 80);
+    ctx.fillText(isW ? "BJK CUP CELLAR SQUAD" : "DAVIS CUP CELLAR SQUAD", W / 2, 80);
 
     ctx.fillStyle = '#f8f4e9';
     ctx.font = '19px "Oswald", sans-serif';
     ctx.fillText("HISTORIC 0–5 WHITEWASH COLLECTIBLE", W / 2, 108);
 
-    ctx.fillStyle = '#e76f51';
+    ctx.fillStyle = isW ? '#4cc9f0' : '#e76f51';
     ctx.fillRect(40, 136, W - 80, 52);
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = isW ? '#000000' : '#ffffff';
     ctx.font = 'bold 28px "Anton", sans-serif';
     ctx.fillText(teamName.toUpperCase(), W / 2, 172);
 
@@ -1533,16 +1535,16 @@ function drawVintageSouvenirCard(canvas, sport, teamName, recordStr, players, ra
     ctx.font = 'bold 50px "Anton", sans-serif';
     ctx.fillText(recordStr, W / 2, 255);
 
-    ctx.fillStyle = '#e9c46a';
+    ctx.fillStyle = isW ? '#f72585' : '#e9c46a';
     ctx.font = '18px "Oswald", sans-serif';
     ctx.fillText("25-RUBBER WORLD GROUP RECORD", W / 2, 285);
 
-    ctx.fillStyle = '#0f1711';
+    ctx.fillStyle = isW ? '#170b16' : '#0f1711';
     ctx.fillRect(40, 310, W - 80, 410);
-    ctx.strokeStyle = 'rgba(233,196,106,0.4)';
+    ctx.strokeStyle = isW ? 'rgba(247,37,133,0.4)' : 'rgba(233,196,106,0.4)';
     ctx.strokeRect(40, 310, W - 80, 410);
 
-    ctx.fillStyle = '#e9c46a';
+    ctx.fillStyle = isW ? '#f72585' : '#e9c46a';
     ctx.font = 'bold 18px "Oswald", sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText("SINGLES & DOUBLES SQUAD", 56, 340);
@@ -1552,55 +1554,56 @@ function drawVintageSouvenirCard(canvas, sport, teamName, recordStr, players, ra
     players.slice(0, 8).forEach((p, idx) => {
       const y = 380 + idx * 36;
       ctx.textAlign = 'left';
-      ctx.fillStyle = idx < 4 ? '#ffffff' : '#ccd5ae';
+      ctx.fillStyle = idx < 4 ? '#ffffff' : (isW ? '#e0aaff' : '#ccd5ae');
       ctx.font = '15px "Courier Prime", monospace';
       ctx.fillText(`${p.pos || 'S1'}  ${p.name}`, 56, y);
 
       ctx.textAlign = 'right';
-      ctx.fillStyle = '#e9c46a';
+      ctx.fillStyle = isW ? '#f72585' : '#e9c46a';
       ctx.font = '13px "Oswald", sans-serif';
-      ctx.fillText(p.src ? `${p.src.y} ${p.src.t}` : 'Davis Cup', W - 56, y);
+      ctx.fillText(p.src ? `${p.src.y} ${p.src.t}` : (isW ? 'BJK Cup' : 'Davis Cup'), W - 56, y);
     });
 
     // Stamp
     ctx.save();
     ctx.translate(W - 130, H - 70);
     ctx.rotate(-0.14);
-    ctx.strokeStyle = '#e76f51';
+    ctx.strokeStyle = isW ? '#f72585' : '#e76f51';
     ctx.lineWidth = 4;
     ctx.strokeRect(-90, -25, 180, 50);
-    ctx.fillStyle = '#e76f51';
+    ctx.fillStyle = isW ? '#f72585' : '#e76f51';
     ctx.font = 'bold 22px "Anton", sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText("0–5 WHITEWASH", 0, 8);
     ctx.restore();
 
-  } else if (sport === 'golf') {
-    // Classic Country Club / Ryder Cup Scoreboard Style
-    ctx.fillStyle = '#102213';
+  } else if (sport === 'golf' || sport === 'wgolf') {
+    // Classic Country Club / Ryder Cup / Solheim Cup Scoreboard Style
+    const isW = sport === 'wgolf';
+    ctx.fillStyle = isW ? '#101d24' : '#102213';
     ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = '#1d3b23';
+    ctx.fillStyle = isW ? '#1b323e' : '#1d3b23';
     ctx.fillRect(18, 18, W - 36, H - 36);
 
-    ctx.strokeStyle = '#d4af37';
+    ctx.strokeStyle = isW ? '#f4a261' : '#d4af37';
     ctx.lineWidth = 3;
     ctx.strokeRect(26, 26, W - 52, H - 52);
 
-    ctx.fillStyle = '#0a160c';
+    ctx.fillStyle = isW ? '#0b1318' : '#0a160c';
     ctx.fillRect(40, 40, W - 80, 80);
-    ctx.strokeStyle = '#c53030';
+    ctx.strokeStyle = isW ? '#e76f51' : '#c53030';
     ctx.strokeRect(40, 40, W - 80, 80);
 
-    ctx.fillStyle = '#d4af37';
+    ctx.fillStyle = isW ? '#f4a261' : '#d4af37';
     ctx.font = 'bold 34px "Anton", sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText("RYDER CUP CELLAR TEAM", W / 2, 80);
+    ctx.fillText(isW ? "SOLHEIM CUP CELLAR SQUAD" : "RYDER CUP CELLAR TEAM", W / 2, 80);
 
     ctx.fillStyle = '#fbf8ee';
     ctx.font = '19px "Oswald", sans-serif';
-    ctx.fillText("HISTORIC HAL SUTTON TANK COLLECTIBLE", W / 2, 108);
+    ctx.fillText(isW ? "HISTORIC SOLHEIM TANK SOUVENIR" : "HISTORIC HAL SUTTON TANK COLLECTIBLE", W / 2, 108);
 
-    ctx.fillStyle = '#c53030';
+    ctx.fillStyle = isW ? '#e76f51' : '#c53030';
     ctx.fillRect(40, 136, W - 80, 52);
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 28px "Anton", sans-serif';
@@ -1610,16 +1613,16 @@ function drawVintageSouvenirCard(canvas, sport, teamName, recordStr, players, ra
     ctx.font = 'bold 50px "Anton", sans-serif';
     ctx.fillText(recordStr, W / 2, 255);
 
-    ctx.fillStyle = '#d4af37';
+    ctx.fillStyle = isW ? '#f4a261' : '#d4af37';
     ctx.font = '18px "Oswald", sans-serif';
-    ctx.fillText("28-MATCH RYDER CUP SESSION TOTAL", W / 2, 285);
+    ctx.fillText("28-MATCH SESSION TOTAL", W / 2, 285);
 
-    ctx.fillStyle = '#0a160c';
+    ctx.fillStyle = isW ? '#0b1318' : '#0a160c';
     ctx.fillRect(40, 310, W - 80, 410);
-    ctx.strokeStyle = 'rgba(212,175,55,0.4)';
+    ctx.strokeStyle = isW ? 'rgba(244,162,97,0.4)' : 'rgba(212,175,55,0.4)';
     ctx.strokeRect(40, 310, W - 80, 410);
 
-    ctx.fillStyle = '#d4af37';
+    ctx.fillStyle = isW ? '#f4a261' : '#d4af37';
     ctx.font = 'bold 18px "Oswald", sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText("MATCH PLAY ROSTER", 56, 340);
@@ -1629,24 +1632,24 @@ function drawVintageSouvenirCard(canvas, sport, teamName, recordStr, players, ra
     players.slice(0, 10).forEach((p, idx) => {
       const y = 376 + idx * 32;
       ctx.textAlign = 'left';
-      ctx.fillStyle = idx < 6 ? '#ffffff' : '#cbd5c0';
+      ctx.fillStyle = idx < 6 ? '#ffffff' : (isW ? '#bde0fe' : '#cbd5c0');
       ctx.font = '15px "Courier Prime", monospace';
       ctx.fillText(`${p.pos || 'P1'}  ${p.name}`, 56, y);
 
       ctx.textAlign = 'right';
-      ctx.fillStyle = '#d4af37';
+      ctx.fillStyle = isW ? '#f4a261' : '#d4af37';
       ctx.font = '13px "Oswald", sans-serif';
-      ctx.fillText(p.src ? `${p.src.y} ${p.src.t}` : 'Cup Veteran', W - 56, y);
+      ctx.fillText(p.src ? `${p.src.y} ${p.src.t}` : (isW ? 'Solheim Veteran' : 'Cup Veteran'), W - 56, y);
     });
 
     // Stamp
     ctx.save();
     ctx.translate(W - 130, H - 70);
     ctx.rotate(-0.14);
-    ctx.strokeStyle = '#c53030';
+    ctx.strokeStyle = isW ? '#e76f51' : '#c53030';
     ctx.lineWidth = 4;
     ctx.strokeRect(-90, -25, 180, 50);
-    ctx.fillStyle = '#c53030';
+    ctx.fillStyle = isW ? '#e76f51' : '#c53030';
     ctx.font = 'bold 22px "Anton", sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText("YIPS & SHANKS", 0, 8);

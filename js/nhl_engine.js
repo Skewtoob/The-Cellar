@@ -2,16 +2,26 @@
 
 const NHL_POS_LABEL = {0:'C', 1:'LW', 2:'RW', 3:'D', 4:'G', 5:'F'};
 
-const NHL_ROSTER_SLOTS = [
-  { kind:'H', code:0, label:'C', name:'Center', starter:true },
-  { kind:'H', code:1, label:'LW', name:'Left Wing', starter:true },
-  { kind:'H', code:2, label:'RW', name:'Right Wing', starter:true },
-  { kind:'H', code:3, label:'D1', name:'Top Pairing Defense', starter:true },
-  { kind:'H', code:3, label:'D2', name:'Second Pairing Defense', starter:true },
-  { kind:'H', code:5, label:'6F', name:'Grinder / Forward Depth', starter:false },
-  { kind:'H', code:4, label:'G1', name:'Starting Goaltender', starter:true },
-  { kind:'H', code:4, label:'G2', name:'Backup Netminder', starter:false }
+const NHL_FWD_SLOTS = [
+  { kind:'FWD', code:0, label:'C', name:'Center', starter:true },
+  { kind:'FWD', code:1, label:'LW', name:'Left Wing', starter:true },
+  { kind:'FWD', code:2, label:'RW', name:'Right Wing', starter:true },
+  { kind:'FWD', code:5, label:'F1', name:'Second Line Forward', starter:true },
+  { kind:'FWD', code:5, label:'F2', name:'Third Line Forward', starter:true },
+  { kind:'FWD', code:5, label:'6F', name:'Grinder / Forward Depth', starter:false }
 ];
+
+const NHL_DEF_SLOTS = [
+  { kind:'DEF', code:3, label:'D1', name:'Top Pairing Defense', starter:true },
+  { kind:'DEF', code:3, label:'D2', name:'Second Pairing Defense', starter:true },
+  { kind:'DEF', code:3, label:'D3', name:'Third Pairing Defense', starter:false }
+];
+
+const NHL_G_SLOTS = [
+  { kind:'G', code:4, label:'G', name:'Starting Goaltender', starter:true }
+];
+
+const NHL_ROSTER_SLOTS = [...NHL_FWD_SLOTS, ...NHL_DEF_SLOTS, ...NHL_G_SLOTS];
 
 const NHL_FUTILITY_LORE = [
   "The 1974-75 Washington Capitals finished 8–67–5 (.131) with an unfathomable -265 goal differential.",
@@ -121,18 +131,19 @@ const NHL_SHOWDOWN_BENCHMARKS = {
 
 // NHL 82-Game Season Simulation Engine
 function simulateNHLSeason(draftState) {
-  const players = draftState.lineup.H ? draftState.lineup.H.map(s => s.player).filter(Boolean) : [];
+  const allSlots = [...(draftState.lineup.FWD || []), ...(draftState.lineup.DEF || []), ...(draftState.lineup.G || []), ...(draftState.lineup.H || [])];
+  const players = allSlots.map(s => s.player).filter(Boolean);
   const gmPl = draftState.lineup.GM && draftState.lineup.GM[0] ? draftState.lineup.GM[0].player : null;
   const coachPl = draftState.lineup.COACH && draftState.lineup.COACH[0] ? draftState.lineup.COACH[0].player : null;
 
   // Extract goaltenders
-  const g1Slot = draftState.lineup.H.find(s => s.code === 4 && s.starter && s.player);
+  const g1Slot = allSlots.find(s => s.code === 4 && s.player);
   const g1 = g1Slot ? g1Slot.player : null;
   const g1Gaa = g1 ? (g1.p[6] || 400) / 100 : 4.50;
   const g1Sv = g1 ? (g1.p[7] || 870) / 1000 : 0.870;
 
   // Extract skater offensive points and plus/minus
-  const skaters = draftState.lineup.H.filter(s => s.code !== 4 && s.player);
+  const skaters = allSlots.filter(s => s.code !== 4 && s.player);
   let totalPts = 0;
   let totalPm = 0;
   skaters.forEach(s => {

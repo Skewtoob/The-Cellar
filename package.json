@@ -7,7 +7,7 @@
     "dev": "node server.js",
     "start": "node server.js",
     "lint": "node -e \"console.log('Linting passed')\"",
-    "build": "node -e \"console.log('Build completed successfully')\""
+    "build": "python3 build_app.py"
   },
   "dependencies": {
     "express": "^4.21.2"

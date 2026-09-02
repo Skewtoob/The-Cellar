@@ -2,19 +2,25 @@
 
 const NFL_POS_LABEL = {0:'QB', 1:'RB', 2:'WR', 3:'TE', 4:'OL', 5:'DL', 6:'LB', 7:'CB', 8:'S', 9:'K'};
 
-const NFL_ROSTER_SLOTS = [
-  { kind:'F', code:0, label:'QB', name:'Quarterback', starter:true },
-  { kind:'F', code:1, label:'RB', name:'Running Back', starter:true },
-  { kind:'F', code:2, label:'WR1', name:'Wide Receiver 1', starter:true },
-  { kind:'F', code:2, label:'WR2', name:'Wide Receiver 2', starter:true },
-  { kind:'F', code:3, label:'TE', name:'Tight End', starter:true },
-  { kind:'F', code:4, label:'OL', name:'Offensive Line', starter:true },
-  { kind:'F', code:5, label:'DL', name:'Defensive Line', starter:true },
-  { kind:'F', code:6, label:'LB', name:'Linebacker', starter:true },
-  { kind:'F', code:7, label:'CB', name:'Cornerback', starter:true },
-  { kind:'F', code:8, label:'S', name:'Safety', starter:true },
-  { kind:'F', code:9, label:'K', name:'Kicker / Specialist', starter:false }
+const NFL_OFF_SLOTS = [
+  { kind:'OFF', code:0, label:'QB', name:'Quarterback', starter:true },
+  { kind:'OFF', code:1, label:'RB', name:'Running Back', starter:true },
+  { kind:'OFF', code:2, label:'WR1', name:'Wide Receiver 1', starter:true },
+  { kind:'OFF', code:2, label:'WR2', name:'Wide Receiver 2', starter:true },
+  { kind:'OFF', code:3, label:'TE', name:'Tight End', starter:true },
+  { kind:'OFF', code:4, label:'OL', name:'Offensive Line', starter:true }
 ];
+
+const NFL_DEF_SLOTS = [
+  { kind:'DEF', code:5, label:'DL', name:'Defensive Line', starter:true },
+  { kind:'DEF', code:6, label:'LB', name:'Linebacker', starter:true },
+  { kind:'DEF', code:7, label:'CB1', name:'Cornerback 1', starter:true },
+  { kind:'DEF', code:7, label:'CB2', name:'Cornerback 2', starter:true },
+  { kind:'DEF', code:8, label:'S', name:'Safety', starter:true },
+  { kind:'DEF', code:9, label:'K', name:'Kicker / Specialist', starter:false }
+];
+
+const NFL_ROSTER_SLOTS = [...NFL_OFF_SLOTS, ...NFL_DEF_SLOTS];
 
 const NFL_FUTILITY_LORE = [
   "In 2008, the Detroit Lions became the first team in NFL history to finish 0–16, getting outscored by 249 points.",
@@ -161,19 +167,20 @@ const NFL_SHOWDOWN_BENCHMARKS = {
 
 // NFL 16-Game Season Simulation Engine
 function simulateNFLSeason(draftState) {
-  const players = draftState.lineup.F ? draftState.lineup.F.map(s => s.player).filter(Boolean) : [];
+  const allSlots = [...(draftState.lineup.OFF || []), ...(draftState.lineup.DEF || []), ...(draftState.lineup.F || [])];
+  const players = allSlots.map(s => s.player).filter(Boolean);
   const gmPl = draftState.lineup.GM && draftState.lineup.GM[0] ? draftState.lineup.GM[0].player : null;
   const coachPl = draftState.lineup.COACH && draftState.lineup.COACH[0] ? draftState.lineup.COACH[0].player : null;
 
   // Extract key positions
-  const qbSlot = draftState.lineup.F.find(s => s.code === 0 && s.player);
+  const qbSlot = allSlots.find(s => s.code === 0 && s.player);
   const qb = qbSlot ? qbSlot.player : null;
   const qbRtg = qb ? (qb.p[5] || 600) / 10 : 65.0;
   const qbInt = qb ? qb.p[4] || 15 : 15;
   const qbTd = qb ? qb.p[3] || 10 : 10;
 
   // Rushing metrics
-  const rbSlots = draftState.lineup.F.filter(s => s.code === 1 && s.player);
+  const rbSlots = allSlots.filter(s => s.code === 1 && s.player);
   let totalRushYds = 0;
   let totalFumbles = 0;
   rbSlots.forEach(s => {
@@ -182,7 +189,7 @@ function simulateNFLSeason(draftState) {
   });
 
   // Defensive pressure and secondary
-  const defSlots = draftState.lineup.F.filter(s => (s.code >= 5 && s.code <= 8) && s.player);
+  const defSlots = allSlots.filter(s => (s.code >= 5 && s.code <= 8) && s.player);
   let totalSacks = 0;
   let totalTakeaways = 0;
   defSlots.forEach(s => {

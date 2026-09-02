@@ -11,7 +11,9 @@ const WNBA_DATA = JSON.parse(document.getElementById('wnba_gamedata') ? document
 const SOCCER_DATA = JSON.parse(document.getElementById('soccer_gamedata') ? document.getElementById('soccer_gamedata').textContent : '{}');
 const WSOCCER_DATA = JSON.parse(document.getElementById('wsoccer_gamedata') ? document.getElementById('wsoccer_gamedata').textContent : '{}');
 const TENNIS_DATA = JSON.parse(document.getElementById('tennis_gamedata') ? document.getElementById('tennis_gamedata').textContent : '{}');
+const WTENNIS_DATA = JSON.parse(document.getElementById('wtennis_gamedata') ? document.getElementById('wtennis_gamedata').textContent : '{}');
 const GOLF_DATA = JSON.parse(document.getElementById('golf_gamedata') ? document.getElementById('golf_gamedata').textContent : '{}');
+const WGOLF_DATA = JSON.parse(document.getElementById('wgolf_gamedata') ? document.getElementById('wgolf_gamedata').textContent : '{}');
 
 // Difficulty configurations
 const DIFFICULTY_CONFIG = {
@@ -101,8 +103,21 @@ const TENNIS_DECADES = [
   { label:'2020s', start:2020, end:2029 }
 ];
 
+const WTENNIS_DECADES = [
+  { label:'1990s', start:1990, end:1999 },
+  { label:'2000s', start:2000, end:2009 },
+  { label:'2010s', start:2010, end:2019 },
+  { label:'2020s', start:2020, end:2029 }
+];
+
 const GOLF_DECADES = [
   { label:'1990s', start:1990, end:1999 },
+  { label:'2000s', start:2000, end:2009 },
+  { label:'2010s', start:2010, end:2019 },
+  { label:'2020s', start:2020, end:2029 }
+];
+
+const WGOLF_DECADES = [
   { label:'2000s', start:2000, end:2009 },
   { label:'2010s', start:2010, end:2019 },
   { label:'2020s', start:2020, end:2029 }
@@ -174,11 +189,27 @@ const TENNIS_ERA_PRESETS = {
   recent: ['2010s','2020s']
 };
 
+const WTENNIS_ERA_PRESETS = {
+  all: WTENNIS_DECADES.map(d=>d.label),
+  modern: ['2010s','2020s'],
+  classic: ['1990s','2000s'],
+  '90s2000s': ['1990s','2000s'],
+  recent: ['2010s','2020s']
+};
+
 const GOLF_ERA_PRESETS = {
   all: GOLF_DECADES.map(d=>d.label),
   modern: ['2010s','2020s'],
   classic: ['1990s','2000s'],
   '90s2000s': ['1990s','2000s'],
+  recent: ['2010s','2020s']
+};
+
+const WGOLF_ERA_PRESETS = {
+  all: WGOLF_DECADES.map(d=>d.label),
+  modern: ['2010s','2020s'],
+  classic: ['2000s'],
+  '90s2000s': ['2000s'],
   recent: ['2010s','2020s']
 };
 
@@ -194,7 +225,9 @@ const TROPHIES = [
   { id:'sub12_soccer', sport:'soccer', title:'The 2008 Derby County Trophy', desc:'Finish with 11 or fewer points in a 38-game campaign.', icon:'🐏' },
   { id:'sub10_wsoccer', sport:'wsoccer', title:'The 2018 Sky Blue FC Trophy', desc:'Finish with 9 or fewer points in a 24-game NWSL campaign.', icon:'☁️' },
   { id:'rubbers0_tennis', sport:'tennis', title:'The 0–5 Whitewash Shield', desc:'Concede a complete 0–5 tie sweep in Davis Cup play.', icon:'🎾' },
+  { id:'rubbers0_wtennis', sport:'wtennis', title:'The BJK Cup Wooden Racket', desc:'Drop all decisive rubbers in a World Group campaign.', icon:'🎾' },
   { id:'hal_sutton_golf', sport:'golf', title:'The Hal Sutton Pairing Cup', desc:'Score 9.5 or fewer total points in a 28-match Ryder Cup campaign.', icon:'⛳' },
+  { id:'colorado13_wgolf', sport:'wgolf', title:'The Solheim Fescue Salver', desc:'Surrender 18 or more match points in a Solheim Cup defeat.', icon:'⛳' },
   { id:'mendoza_champ', sport:'mlb', title:'Mario Mendoza Disciple', desc:'Successfully complete a full season in Mendoza Challenge mode.', icon:'🪵' },
   { id:'bricklayer_champ', sport:'nba', title:'Master Bricklayer', desc:'Successfully draft a full squad under 40.0% FG in Bricklayer mode.', icon:'🧱' },
   { id:'iron_tanker', sport:'any', title:'Blind Faith Tanker', desc:'Complete a season in Iron Tank mode without peeking or passing.', icon:'🕶️' },

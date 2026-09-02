@@ -29,7 +29,7 @@ const GOLF_SHOWDOWN_BENCHMARKS = {
     name: '2004 USA Ryder Cup (Oakland Hills)',
     year: 2004,
     rec: '9.5 – 18.5 Points',
-    desc: 'The Hal Sutton experiment: Tiger and Phil paired 0–2 as Europe demolished the US at Oakland Hills.',
+    desc: 'Tiger and Phil paired 0–2 as Europe demolished the US at Oakland Hills.',
     lineup: [
       { name:'Tiger Woods', pos:'P1', stat:'2–3–0, 0–2 with Phil, snapped driver' },
       { name:'Phil Mickelson', pos:'P2', stat:'1–3–0, switched clubs 48h prior' },
@@ -116,6 +116,7 @@ function simulateGolfSeason(draftState) {
     totalWaterBalls,
     drivingAccuracy: Math.max(28, Math.min(74, 52 - (totalWaterBalls * 0.45))).toFixed(1),
     girPct: Math.max(24, Math.min(72, 48 - (totalPuttsLost * 0.35))).toFixed(1),
-    sessions
+    sessions,
+    months: sessions
   };
 }

@@ -128,6 +128,7 @@ function simulateTennisSeason(draftState) {
     totalUes,
     firstServePct: Math.max(38, Math.min(68, 55 - (totalDfs * 0.12))).toFixed(1),
     breakPointConv: (rubbersWon * 1.6).toFixed(0) + ' / 64',
-    ties
+    ties,
+    months: ties
   };
 }

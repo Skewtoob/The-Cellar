@@ -1,6 +1,6 @@
 {
   "name": "The Cellar",
-  "description": "A multi-sport blind draft sports futility simulator for the worst teams in history across MLB Baseball (0–162), NBA Basketball (0–82), NFL Football (0–16), NHL Hockey (8–67), WNBA (3–31), Men's Soccer (11 Pts), Women's Soccer (9 Pts), Tennis Davis Cup (0–5), and Golf Ryder Cup (9.5–18.5), featuring sport-specific scorebooks, showdown benchmark simulators, vintage collectible cards, and custom chalkboard arena themes.",
+  "description": "A multi-sport blind draft sports futility simulator for the worst teams in history across MLB, NBA, NFL, NHL, WNBA, Soccer (M), Soccer (W), Tennis (M), Tennis (W), Golf (M), and Golf (W), featuring sport-specific scorebooks, showdown benchmark simulators, vintage collectible cards, and custom chalkboard arena themes.",
   "requestFramePermissions": [],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"

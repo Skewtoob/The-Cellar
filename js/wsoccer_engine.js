@@ -177,6 +177,7 @@ function simulateWSoccerSeason(draftState) {
     ga: totalGa,
     goalDiff,
     cleanSheets: gkCs,
-    stages: stageResults
+    stages: stageResults,
+    months: stageResults
   };
 }

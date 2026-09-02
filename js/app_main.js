@@ -33,7 +33,23 @@ function initSportPlatform() {
 // Switch Active Sport
 function switchSport(sport) {
   currentSport = sport;
-  document.body.classList.remove('theme-basketball', 'theme-football', 'theme-hockey', 'theme-wnba', 'theme-soccer', 'theme-wsoccer', 'theme-tennis', 'theme-golf');
+  document.body.classList.remove('theme-basketball', 'theme-football', 'theme-hockey', 'theme-wnba', 'theme-soccer', 'theme-wsoccer', 'theme-tennis', 'theme-wtennis', 'theme-golf', 'theme-wgolf');
+
+  // Reset to front/start screen when switching sports
+  const screenStart = document.getElementById('screen-start');
+  const screenDraft = document.getElementById('screen-draft');
+  const screenReveal = document.getElementById('screen-reveal');
+  if (screenStart) screenStart.classList.remove('hidden');
+  if (screenDraft) screenDraft.classList.add('hidden');
+  if (screenReveal) screenReveal.classList.add('hidden');
+
+  // Close any open modals
+  ['scorebookModal', 'cardModal', 'leaderboardModal', 'trophyModal', 'worstTeamModal'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('hidden');
+  });
+
+  window.scrollTo({ top: 0, behavior: 'instant' });
 
   if (sport === 'nba') {
     document.body.classList.add('theme-basketball');
@@ -141,8 +157,8 @@ function switchSport(sport) {
 
   } else if (sport === 'soccer') {
     document.body.classList.add('theme-soccer');
-    document.getElementById('heroTitle').textContent = 'THE CELLAR · SOCCER';
-    document.getElementById('heroSub').textContent = 'The Blind Draft for the Worst Football / Soccer Team in History';
+    document.getElementById('heroTitle').textContent = 'THE CELLAR · SOCCER (M)';
+    document.getElementById('heroSub').textContent = 'The Blind Draft for the Worst Men\'s Football Club in History';
     document.getElementById('rosterCountRule').textContent = '14 historical figures (GM + Manager + 11 Starting XI + 1 Sub)';
     document.getElementById('yrspan').textContent = (SOCCER_DATA.meta ? SOCCER_DATA.meta.minYear : 1960) + '–' + (SOCCER_DATA.meta ? SOCCER_DATA.meta.maxYear : 2024);
     document.getElementById('goalBadge').textContent = 'The goal is 11 or fewer points (2008 Derby County territory).';
@@ -167,7 +183,7 @@ function switchSport(sport) {
 
   } else if (sport === 'wsoccer') {
     document.body.classList.add('theme-wsoccer');
-    document.getElementById('heroTitle').textContent = 'THE CELLAR · WOMEN\'S SOCCER';
+    document.getElementById('heroTitle').textContent = 'THE CELLAR · SOCCER (W)';
     document.getElementById('heroSub').textContent = 'The Blind Draft for the Worst Women\'s Soccer Team in History';
     document.getElementById('rosterCountRule').textContent = '14 historical figures (GM + Head Coach + 11 Starting XI + 1 Sub)';
     document.getElementById('yrspan').textContent = (WSOCCER_DATA.meta ? WSOCCER_DATA.meta.minYear : 2013) + '–' + (WSOCCER_DATA.meta ? WSOCCER_DATA.meta.maxYear : 2024);
@@ -193,7 +209,7 @@ function switchSport(sport) {
 
   } else if (sport === 'tennis') {
     document.body.classList.add('theme-tennis');
-    document.getElementById('heroTitle').textContent = 'THE CELLAR · TENNIS';
+    document.getElementById('heroTitle').textContent = 'THE CELLAR · TENNIS (M)';
     document.getElementById('heroSub').textContent = 'The Blind Draft for the Worst Davis Cup Tennis Squad in History';
     document.getElementById('rosterCountRule').textContent = '10 historical figures (Captain + Coach + 4 Singles + 2 Doubles + 2 Alternates)';
     document.getElementById('yrspan').textContent = (TENNIS_DATA.meta ? TENNIS_DATA.meta.minYear : 1990) + '–' + (TENNIS_DATA.meta ? TENNIS_DATA.meta.maxYear : 2024);
@@ -210,16 +226,42 @@ function switchSport(sport) {
     document.getElementById('timelineHeaderTitle').textContent = '🗓️ The 25-Rubber Davis Cup World Group Skid';
     document.getElementById('cardModalTitle').textContent = '📸 Vintage Grass & Clay Tennis Souvenir Card';
     document.getElementById('cardModalDesc').textContent = 'A classic retro tennis card commemorating your historic 0-5 whitewash.';
-    document.getElementById('footerCredit').textContent = 'Real historical Tennis data. Match rubbers simulated via break point conversion and unforced error metrics.';
+    document.getElementById('footerCredit').textContent = 'Real historical Men\'s Tennis data. Match rubbers simulated via break point conversion and unforced error metrics.';
 
     // Populate Decades
     selectedDecades = new Set(TENNIS_DECADES.map(d => d.label));
     renderDecadeChips(TENNIS_DECADES);
-    document.getElementById('availTeamsCount').textContent = `${TENNIS_DATA.ty ? TENNIS_DATA.ty.length : 0} Historical Tennis Squads Available`;
+    document.getElementById('availTeamsCount').textContent = `${TENNIS_DATA.ty ? TENNIS_DATA.ty.length : 0} Historical Davis Cup Squads Available`;
+
+  } else if (sport === 'wtennis') {
+    document.body.classList.add('theme-wtennis');
+    document.getElementById('heroTitle').textContent = 'THE CELLAR · TENNIS (W)';
+    document.getElementById('heroSub').textContent = 'The Blind Draft for the Worst Billie Jean King Cup Team in History';
+    document.getElementById('rosterCountRule').textContent = '10 historical figures (Captain + Coach + 4 Singles + 2 Doubles + 2 Alternates)';
+    document.getElementById('yrspan').textContent = (WTENNIS_DATA.meta ? WTENNIS_DATA.meta.minYear : 1995) + '–' + (WTENNIS_DATA.meta ? WTENNIS_DATA.meta.maxYear : 2024);
+    document.getElementById('goalBadge').textContent = 'The goal is a 0–5 tie whitewash (0 rubbers won).';
+    document.getElementById('goalNote').textContent = 'France in 2011 and USA in 2002 suffered agonizing BJK Cup collapses. Can your team drop all 25 rubbers?';
+    document.getElementById('teamname').placeholder = 'The BJK Bagels';
+
+    // Mendoza Card
+    document.getElementById('diffMendozaTitle').innerHTML = '<span style="color:#f72585">BJK Unforced Error Challenge 🎾</span> <span>💥</span>';
+    document.getElementById('diffMendozaDesc').textContent = 'Strict Rule: Every singles player must average 12+ double faults / 45+ unforced errors!';
+    document.getElementById('diffMendozaBadge').textContent = 'Sub-15% BP Rule';
+
+    // Timeline Header Title
+    document.getElementById('timelineHeaderTitle').textContent = '🗓️ The 25-Rubber Billie Jean King Cup World Group Skid';
+    document.getElementById('cardModalTitle').textContent = '📸 Retro Billie Jean King Cup Souvenir Card';
+    document.getElementById('cardModalDesc').textContent = 'A collectible tennis card commemorating your historic BJK Cup whitewash.';
+    document.getElementById('footerCredit').textContent = 'Real historical Women\'s Tennis data. Match rubbers simulated via break point conversion and unforced error metrics.';
+
+    // Populate Decades
+    selectedDecades = new Set(WTENNIS_DECADES.map(d => d.label));
+    renderDecadeChips(WTENNIS_DECADES);
+    document.getElementById('availTeamsCount').textContent = `${WTENNIS_DATA.ty ? WTENNIS_DATA.ty.length : 0} Historical BJK Cup Squads Available`;
 
   } else if (sport === 'golf') {
     document.body.classList.add('theme-golf');
-    document.getElementById('heroTitle').textContent = 'THE CELLAR · GOLF';
+    document.getElementById('heroTitle').textContent = 'THE CELLAR · GOLF (M)';
     document.getElementById('heroSub').textContent = 'The Blind Draft for the Worst Ryder Cup Team in History';
     document.getElementById('rosterCountRule').textContent = '12 historical figures (Captain + Vice Captain + 8 Match Players + 2 Alternates)';
     document.getElementById('yrspan').textContent = (GOLF_DATA.meta ? GOLF_DATA.meta.minYear : 1990) + '–' + (GOLF_DATA.meta ? GOLF_DATA.meta.maxYear : 2024);
@@ -236,16 +278,42 @@ function switchSport(sport) {
     document.getElementById('timelineHeaderTitle').textContent = '🗓️ The 28-Match Ryder Cup Collapse Ledger';
     document.getElementById('cardModalTitle').textContent = '📸 Country Club / Ryder Cup Souvenir Scorecard';
     document.getElementById('cardModalDesc').textContent = 'A prestigious souvenir scorecard commemorating your historic cup loss.';
-    document.getElementById('footerCredit').textContent = 'Real historical Golf data. Match play outcomes simulated via strokes gained, water balls, and putting yips.';
+    document.getElementById('footerCredit').textContent = 'Real historical Men\'s Golf data. Match play outcomes simulated via strokes gained, water balls, and putting yips.';
 
     // Populate Decades
     selectedDecades = new Set(GOLF_DECADES.map(d => d.label));
     renderDecadeChips(GOLF_DECADES);
-    document.getElementById('availTeamsCount').textContent = `${GOLF_DATA.ty ? GOLF_DATA.ty.length : 0} Historical Golf Squads Available`;
+    document.getElementById('availTeamsCount').textContent = `${GOLF_DATA.ty ? GOLF_DATA.ty.length : 0} Historical Ryder Cup Squads Available`;
+
+  } else if (sport === 'wgolf') {
+    document.body.classList.add('theme-wgolf');
+    document.getElementById('heroTitle').textContent = 'THE CELLAR · GOLF (W)';
+    document.getElementById('heroSub').textContent = 'The Blind Draft for the Worst Solheim Cup Team in History';
+    document.getElementById('rosterCountRule').textContent = '12 historical figures (Captain + Vice Captain + 8 Match Players + 2 Alternates)';
+    document.getElementById('yrspan').textContent = (WGOLF_DATA.meta ? WGOLF_DATA.meta.minYear : 1990) + '–' + (WGOLF_DATA.meta ? WGOLF_DATA.meta.maxYear : 2024);
+    document.getElementById('goalBadge').textContent = 'The goal is 10.0 or fewer total points (2013 Colorado territory).';
+    document.getElementById('goalNote').textContent = 'Europe routed the USA 18–10 in 2013 at Colorado Golf Club with a Saturday clean sweep. Can you drop even more matches?';
+    document.getElementById('teamname').placeholder = 'The Fescue Finders';
+
+    // Mendoza Card
+    document.getElementById('diffMendozaTitle').innerHTML = '<span style="color:#f4a261">Solheim Yips Challenge ⛳</span> <span>🕳️</span>';
+    document.getElementById('diffMendozaDesc').textContent = 'Strict Rule: Match players with water balls and 0 four-ball/foursome points!';
+    document.getElementById('diffMendozaBadge').textContent = 'Solheim Yips Rule';
+
+    // Timeline Header Title
+    document.getElementById('timelineHeaderTitle').textContent = '🗓️ The 28-Match Solheim Cup Collapse Ledger';
+    document.getElementById('cardModalTitle').textContent = '📸 Solheim Cup Souvenir Scorecard';
+    document.getElementById('cardModalDesc').textContent = 'A collectible souvenir scorecard commemorating your historic Solheim Cup loss.';
+    document.getElementById('footerCredit').textContent = 'Real historical Women\'s Golf data. Match play outcomes simulated via strokes gained, water balls, and putting yips.';
+
+    // Populate Decades
+    selectedDecades = new Set(WGOLF_DECADES.map(d => d.label));
+    renderDecadeChips(WGOLF_DECADES);
+    document.getElementById('availTeamsCount').textContent = `${WGOLF_DATA.ty ? WGOLF_DATA.ty.length : 0} Historical Solheim Cup Squads Available`;
 
   } else {
     // MLB Baseball
-    document.getElementById('heroTitle').textContent = 'THE CELLAR';
+    document.getElementById('heroTitle').textContent = 'THE CELLAR · MLB';
     document.getElementById('heroSub').textContent = 'The Blind Draft for the Worst Baseball Team in History';
     document.getElementById('rosterCountRule').textContent = '18 historical figures (GM + Manager + 8 Hitters + 8 Pitchers)';
     document.getElementById('yrspan').textContent = MLB_DATA.meta.minYear + '–' + MLB_DATA.meta.maxYear;
@@ -276,8 +344,9 @@ function switchSport(sport) {
 // Render Decade Chips for the Selected Sport
 function renderDecadeChips(decadesList) {
   const grid = document.getElementById('decadesGrid');
+  if (!grid) return;
   grid.innerHTML = '';
-  decadesList.forEach(dec => {
+  (decadesList || []).forEach(dec => {
     const chip = document.createElement('div');
     chip.className = 'decade-chip selected';
     chip.dataset.label = dec.label;
@@ -311,7 +380,9 @@ function updateDecadeSummaryText() {
                       currentSport === 'soccer' ? SOCCER_DECADES :
                       currentSport === 'wsoccer' ? WSOCCER_DECADES :
                       currentSport === 'tennis' ? TENNIS_DECADES :
-                      currentSport === 'golf' ? GOLF_DECADES : MLB_DECADES;
+                      currentSport === 'wtennis' ? WTENNIS_DECADES :
+                      currentSport === 'golf' ? GOLF_DECADES :
+                      currentSport === 'wgolf' ? WGOLF_DECADES : MLB_DECADES;
 
   if (selectedDecades.size === currentList.length) {
     summaryEl.textContent = 'All historical decades selected';
@@ -348,7 +419,9 @@ function initStartConfig() {
                       currentSport === 'soccer' ? SOCCER_ERA_PRESETS :
                       currentSport === 'wsoccer' ? WSOCCER_ERA_PRESETS :
                       currentSport === 'tennis' ? TENNIS_ERA_PRESETS :
-                      currentSport === 'golf' ? GOLF_ERA_PRESETS : MLB_ERA_PRESETS;
+                      currentSport === 'wtennis' ? WTENNIS_ERA_PRESETS :
+                      currentSport === 'golf' ? GOLF_ERA_PRESETS :
+                      currentSport === 'wgolf' ? WGOLF_ERA_PRESETS : MLB_ERA_PRESETS;
       const list = presets[presetKey] || presets.all;
       selectedDecades = new Set(list);
       document.querySelectorAll('.decade-chip').forEach(chip => {
@@ -368,7 +441,9 @@ function initStartConfig() {
                  currentSport === 'soccer' ? SOCCER_DECADES :
                  currentSport === 'wsoccer' ? WSOCCER_DECADES :
                  currentSport === 'tennis' ? TENNIS_DECADES :
-                 currentSport === 'golf' ? GOLF_DECADES : MLB_DECADES;
+                 currentSport === 'wtennis' ? WTENNIS_DECADES :
+                 currentSport === 'golf' ? GOLF_DECADES :
+                 currentSport === 'wgolf' ? WGOLF_DECADES : MLB_DECADES;
     selectedDecades = new Set(list.map(d => d.label));
     document.querySelectorAll('.decade-chip').forEach(c => c.classList.add('selected'));
     updateDecadeSummaryText();
@@ -417,9 +492,17 @@ function initStartConfig() {
       'The Double Faults', 'The 0–5 Whitewashers', 'The Net Cord Droppers', 'The Bagel Collectors',
       'The Unforced Errors', 'The Smashed Racquets', 'The Foot Fault Ace', 'The Clay Sliders'
     ];
+    const wtennisNames = [
+      'The BJK Bagels', 'The Double Fault Queens', 'The Net Cord Deflections', 'The Unforced Errors W',
+      'The Break Point Wasters', 'The Whitewash Express', 'The Foot Fault Stars', 'The Wooden Spoons W'
+    ];
     const golfNames = [
       'The Van de Veldes', 'The Hal Sutton Pairings', 'The Barry Burn Paddlers', 'The 5-Putt Putters',
       'The Shank Specialists', 'The Water Hazard Society', 'The Deep Fescue Wanderers', 'The Yips Academy'
+    ];
+    const wgolfNames = [
+      'The Fescue Finders', 'The Solheim Yips', 'The Water Hazard Queens', 'The 4-Putt Fairways',
+      'The Shank Specialists W', 'The Four-Ball Drought', 'The Colorado 10-Pointers', 'The Deep Rough Divots'
     ];
 
     const pool = currentSport === 'nba' ? nbaNames :
@@ -429,7 +512,9 @@ function initStartConfig() {
                  currentSport === 'soccer' ? soccerNames :
                  currentSport === 'wsoccer' ? wsoccerNames :
                  currentSport === 'tennis' ? tennisNames :
-                 currentSport === 'golf' ? golfNames : mlbNames;
+                 currentSport === 'wtennis' ? wtennisNames :
+                 currentSport === 'golf' ? golfNames :
+                 currentSport === 'wgolf' ? wgolfNames : mlbNames;
     const name = pool[Math.floor(Math.random() * pool.length)];
     document.getElementById('teamname').value = name;
   };
@@ -450,7 +535,9 @@ function startDraft() {
                sport === 'soccer' ? SOCCER_DATA :
                sport === 'wsoccer' ? WSOCCER_DATA :
                sport === 'tennis' ? TENNIS_DATA :
-               sport === 'golf' ? GOLF_DATA : MLB_DATA;
+               sport === 'wtennis' ? WTENNIS_DATA :
+               sport === 'golf' ? GOLF_DATA :
+               sport === 'wgolf' ? WGOLF_DATA : MLB_DATA;
 
   const defaultNames = {
     mlb: 'The Cellar Dwellers',
@@ -461,7 +548,9 @@ function startDraft() {
     soccer: 'The Derby Disasters',
     wsoccer: 'The Sky Blue Drops',
     tennis: 'The Double Faults',
-    golf: 'The Van de Veldes'
+    wtennis: 'The BJK Bagels',
+    golf: 'The Van de Veldes',
+    wgolf: 'The Fescue Finders'
   };
 
   const teamNameInput = document.getElementById('teamname').value.trim();
@@ -470,7 +559,7 @@ function startDraft() {
 
   let prng = null;
   if (cfg.mode === 'daily') {
-    prng = createPRNG(getDailySeed() + (sport === 'nba' ? 777 : sport === 'nfl' ? 888 : sport === 'nhl' ? 999 : sport === 'wnba' ? 555 : sport === 'soccer' ? 444 : sport === 'wsoccer' ? 333 : sport === 'tennis' ? 222 : sport === 'golf' ? 666 : 111));
+    prng = createPRNG(getDailySeed() + (sport === 'nba' ? 777 : sport === 'nfl' ? 888 : sport === 'nhl' ? 999 : sport === 'wnba' ? 555 : sport === 'soccer' ? 444 : sport === 'wsoccer' ? 333 : sport === 'tennis' ? 222 : sport === 'wtennis' ? 223 : sport === 'golf' ? 666 : sport === 'wgolf' ? 667 : 111));
   }
 
   // Filter available team years by selected decades
@@ -556,11 +645,39 @@ function startDraft() {
         player: null
       }))
     };
+  } else if (sport === 'wtennis') {
+    lineup = {
+      GM: [{ idx: 0, kind: 'GM', label: 'CAP', name: 'BJK Cup Captain', player: null }],
+      COACH: [{ idx: 0, kind: 'COACH', label: 'COACH', name: 'Head Coach / Trainer', player: null }],
+      H: WTENNIS_ROSTER_SLOTS.map((slot, idx) => ({
+        idx,
+        kind: 'H',
+        code: slot.code,
+        label: slot.label,
+        name: slot.name,
+        starter: slot.starter,
+        player: null
+      }))
+    };
   } else if (sport === 'golf') {
     lineup = {
       GM: [{ idx: 0, kind: 'GM', label: 'CAP', name: 'Ryder Cup Captain', player: null }],
       COACH: [{ idx: 0, kind: 'COACH', label: 'VCAP', name: 'Vice Captain', player: null }],
       H: GOLF_ROSTER_SLOTS.map((slot, idx) => ({
+        idx,
+        kind: 'H',
+        code: slot.code,
+        label: slot.label,
+        name: slot.name,
+        starter: slot.starter,
+        player: null
+      }))
+    };
+  } else if (sport === 'wgolf') {
+    lineup = {
+      GM: [{ idx: 0, kind: 'GM', label: 'CAP', name: 'Solheim Cup Captain', player: null }],
+      COACH: [{ idx: 0, kind: 'COACH', label: 'VCAP', name: 'Vice Captain', player: null }],
+      H: WGOLF_ROSTER_SLOTS.map((slot, idx) => ({
         idx,
         kind: 'H',
         code: slot.code,
@@ -651,7 +768,9 @@ function startDraft() {
     soccer: '/14',
     wsoccer: '/14',
     tennis: '/10',
-    golf: '/12'
+    wtennis: '/10',
+    golf: '/12',
+    wgolf: '/12'
   };
 
   draftState = {
@@ -697,10 +816,10 @@ function startDraft() {
     } else if (sport === 'soccer' || sport === 'wsoccer') {
       document.getElementById('mendozaBannerText').innerHTML = '⚽ <b>RELEGATION CHALLENGE:</b> Strikers under 4 goals, defenders with heavy minus goal diffs!';
       document.getElementById('mendozaProgress').textContent = '0 / 12 Drafted';
-    } else if (sport === 'tennis') {
+    } else if (sport === 'tennis' || sport === 'wtennis') {
       document.getElementById('mendozaBannerText').innerHTML = '🎾 <b>DOUBLE FAULT CHALLENGE:</b> Singles players with 10+ double faults / 40+ unforced errors!';
       document.getElementById('mendozaProgress').textContent = '0 / 8 Drafted';
-    } else if (sport === 'golf') {
+    } else if (sport === 'golf' || sport === 'wgolf') {
       document.getElementById('mendozaBannerText').innerHTML = '⛳ <b>THE YIPS CHALLENGE:</b> Players with water hazards and 0 match wins!';
       document.getElementById('mendozaProgress').textContent = '0 / 10 Drafted';
     } else {
@@ -736,7 +855,7 @@ function updateDraftHeaderResources() {
              draftState.lineup.FWD.filter(s => s.player !== null).length +
              draftState.lineup.DEF.filter(s => s.player !== null).length +
              draftState.lineup.G.filter(s => s.player !== null).length;
-  } else if (draftState.sport === 'soccer' || draftState.sport === 'wsoccer' || draftState.sport === 'tennis' || draftState.sport === 'golf') {
+  } else if (draftState.sport === 'soccer' || draftState.sport === 'wsoccer' || draftState.sport === 'tennis' || draftState.sport === 'wtennis' || draftState.sport === 'golf' || draftState.sport === 'wgolf') {
     filled = (draftState.lineup.GM && draftState.lineup.GM[0].player ? 1 : 0) +
              (draftState.lineup.COACH && draftState.lineup.COACH[0].player ? 1 : 0) +
              draftState.lineup.H.filter(s => s.player !== null).length;
@@ -796,7 +915,7 @@ function renderLineupCardUI() {
   container.appendChild(gmRow);
 
   // Coach / Manager Slot
-  const coachKey = (sport === 'nba' || sport === 'wnba' || sport === 'nfl' || sport === 'nhl' || sport === 'soccer' || sport === 'wsoccer' || sport === 'tennis' || sport === 'golf') ? 'COACH' : 'MGR';
+  const coachKey = (sport === 'nba' || sport === 'wnba' || sport === 'nfl' || sport === 'nhl' || sport === 'soccer' || sport === 'wsoccer' || sport === 'tennis' || sport === 'wtennis' || sport === 'golf' || sport === 'wgolf') ? 'COACH' : 'MGR';
   const coachSlot = draftState.lineup[coachKey][0];
   const coachRow = document.createElement('div');
   coachRow.className = 'slot';
@@ -829,7 +948,7 @@ function renderLineupCardUI() {
     startersLabel.textContent = 'Starting Five (70% Usage)';
     container.appendChild(startersLabel);
 
-    draftState.lineup.B.forEach((slot, idx) => {
+    (draftState.lineup.B || []).forEach((slot, idx) => {
       if (idx === 5) {
         const benchLabel = document.createElement('div');
         benchLabel.className = 'divlabel';
@@ -873,7 +992,7 @@ function renderLineupCardUI() {
     xiLabel.textContent = 'Starting XI (Formation 4-3-3)';
     container.appendChild(xiLabel);
 
-    draftState.lineup.H.forEach((slot, idx) => {
+    (draftState.lineup.H || []).forEach((slot, idx) => {
       if (idx === 11) {
         const subLabel = document.createElement('div');
         subLabel.className = 'divlabel';
@@ -907,9 +1026,9 @@ function renderLineupCardUI() {
       container.appendChild(row);
     });
 
-  } else if (sport === 'tennis') {
+  } else if (sport === 'tennis' || sport === 'wtennis') {
     const h3 = document.createElement('h3');
-    h3.innerHTML = `<span>Davis Cup / Billie Jean King Cup Roster</span> <span class="tiny">8 SPOTS</span>`;
+    h3.innerHTML = `<span>${sport === 'wtennis' ? 'Billie Jean King Cup' : 'Davis Cup'} Roster</span> <span class="tiny">8 SPOTS</span>`;
     container.appendChild(h3);
 
     const singlesLabel = document.createElement('div');
@@ -917,7 +1036,7 @@ function renderLineupCardUI() {
     singlesLabel.textContent = 'Singles Rubbers (Aces 1–4)';
     container.appendChild(singlesLabel);
 
-    draftState.lineup.H.forEach((slot, idx) => {
+    (draftState.lineup.H || []).forEach((slot, idx) => {
       if (idx === 4) {
         const dLabel = document.createElement('div');
         dLabel.className = 'divlabel';
@@ -951,9 +1070,9 @@ function renderLineupCardUI() {
       container.appendChild(row);
     });
 
-  } else if (sport === 'golf') {
+  } else if (sport === 'golf' || sport === 'wgolf') {
     const h3 = document.createElement('h3');
-    h3.innerHTML = `<span>Ryder / Solheim Cup Team</span> <span class="tiny">10 SPOTS</span>`;
+    h3.innerHTML = `<span>${sport === 'wgolf' ? 'Solheim Cup' : 'Ryder Cup'} Team</span> <span class="tiny">10 SPOTS</span>`;
     container.appendChild(h3);
 
     const pairsLabel = document.createElement('div');
@@ -961,7 +1080,7 @@ function renderLineupCardUI() {
     pairsLabel.textContent = 'Foursomes & Four-Ball Pairings (Slots 1–8)';
     container.appendChild(pairsLabel);
 
-    draftState.lineup.H.forEach((slot, idx) => {
+    (draftState.lineup.H || []).forEach((slot, idx) => {
       if (idx === 8) {
         const pickLabel = document.createElement('div');
         pickLabel.className = 'divlabel';
@@ -1001,7 +1120,7 @@ function renderLineupCardUI() {
     offHead.innerHTML = '<span>Offense (6 Spots)</span> <span class="tiny">6 SPOTS</span>';
     container.appendChild(offHead);
 
-    draftState.lineup.OFF.forEach((slot, idx) => {
+    (draftState.lineup.OFF || []).forEach((slot, idx) => {
       const row = document.createElement('div');
       row.className = 'slot';
       const p = slot.player;
@@ -1026,7 +1145,7 @@ function renderLineupCardUI() {
     defHead.innerHTML = '<span>Defense (6 Spots)</span> <span class="tiny">6 SPOTS</span>';
     container.appendChild(defHead);
 
-    draftState.lineup.DEF.forEach((slot, idx) => {
+    (draftState.lineup.DEF || []).forEach((slot, idx) => {
       const row = document.createElement('div');
       row.className = 'slot';
       const p = slot.player;
@@ -1053,7 +1172,7 @@ function renderLineupCardUI() {
     fwdHead.innerHTML = '<span>Forwards (6 Spots)</span> <span class="tiny">6 SPOTS</span>';
     container.appendChild(fwdHead);
 
-    draftState.lineup.FWD.forEach((slot, idx) => {
+    (draftState.lineup.FWD || []).forEach((slot, idx) => {
       const row = document.createElement('div');
       row.className = 'slot';
       const p = slot.player;
@@ -1078,7 +1197,7 @@ function renderLineupCardUI() {
     defHead.innerHTML = '<span>Defense & Goaltender</span> <span class="tiny">4 SPOTS</span>';
     container.appendChild(defHead);
 
-    draftState.lineup.DEF.forEach((slot, idx) => {
+    (draftState.lineup.DEF || []).forEach((slot, idx) => {
       const row = document.createElement('div');
       row.className = 'slot';
       const p = slot.player;
@@ -1100,7 +1219,7 @@ function renderLineupCardUI() {
     });
 
     // Goalie
-    const gSlot = draftState.lineup.G[0];
+    const gSlot = draftState.lineup.G && draftState.lineup.G[0] ? draftState.lineup.G[0] : { label:'G', name:'Open Goaltender' };
     const gRow = document.createElement('div');
     gRow.className = 'slot';
     let gDfa = gSlot.player && draftState.mulligansRemaining > 0 ? `<button class="dfa-btn">Cut</button>` : '';
@@ -1130,7 +1249,7 @@ function renderLineupCardUI() {
     hitLabel.textContent = 'Position Players';
     container.appendChild(hitLabel);
 
-    draftState.lineup.H.forEach((slot, idx) => {
+    (draftState.lineup.H || []).forEach((slot, idx) => {
       const row = document.createElement('div');
       row.className = 'slot';
       const p = slot.player;
@@ -1159,7 +1278,7 @@ function renderLineupCardUI() {
     pitLabel.textContent = 'Pitching Staff (5 SP · 2 RP · 1 CL)';
     container.appendChild(pitLabel);
 
-    draftState.lineup.P.forEach((slot, idx) => {
+    (draftState.lineup.P || []).forEach((slot, idx) => {
       const row = document.createElement('div');
       row.className = 'slot';
       const p = slot.player;
@@ -1227,7 +1346,7 @@ function drawNextTeamPool() {
                  draftState.lineup.FWD.every(s => s.player !== null) &&
                  draftState.lineup.DEF.every(s => s.player !== null) &&
                  draftState.lineup.G.every(s => s.player !== null);
-  } else if (sport === 'soccer' || sport === 'wsoccer' || sport === 'tennis' || sport === 'golf') {
+  } else if (sport === 'soccer' || sport === 'wsoccer' || sport === 'tennis' || sport === 'wtennis' || sport === 'golf' || sport === 'wgolf') {
     isComplete = draftState.lineup.GM[0].player !== null &&
                  draftState.lineup.COACH[0].player !== null &&
                  draftState.lineup.H.every(s => s.player !== null);
@@ -1311,6 +1430,176 @@ function drawNextTeamPool() {
   renderPoolCardsUI(pickedTeam);
 }
 
+// Helper: Find an eligible open lineup slot for a player based on strict sport position rules
+function findEligibleSlot(sport, raw, lineup) {
+  if (sport === 'mlb') {
+    const isPitcher = raw[0] === 1;
+    const posCode = raw[2];
+    if (isPitcher) {
+      const role = MLB_ROLE_TAG[posCode] || 'SP';
+      return lineup.P.find(s => s.player === null && s.code === role) || null;
+    } else {
+      // Hitter: 0:C, 1:1B, 2:2B, 3:3B, 4:SS, 5:OF (LF, CF, RF all code 5)
+      return lineup.H.find(s => s.player === null && s.code === posCode) || null;
+    }
+  }
+
+  if (sport === 'nba') {
+    const posCode = raw[1]; // 0:PG, 1:SG, 2:SF, 3:PF, 4:C, 5:6M, 6:RES
+    const slots = lineup.B;
+    if (posCode === 0) { // PG
+      return slots.find(s => s.player === null && s.code === 0 && s.starter) ||
+             slots.find(s => s.player === null && s.label === 'G') ||
+             slots.find(s => s.player === null && s.label === '6M') ||
+             slots.find(s => s.player === null && s.label === 'UT') || null;
+    } else if (posCode === 1) { // SG
+      return slots.find(s => s.player === null && s.label === 'SG') ||
+             slots.find(s => s.player === null && s.label === 'G') ||
+             slots.find(s => s.player === null && s.label === '6M') ||
+             slots.find(s => s.player === null && s.label === 'UT') || null;
+    } else if (posCode === 2) { // SF
+      return slots.find(s => s.player === null && s.label === 'SF') ||
+             slots.find(s => s.player === null && s.label === 'F') ||
+             slots.find(s => s.player === null && s.label === '6M') ||
+             slots.find(s => s.player === null && s.label === 'UT') || null;
+    } else if (posCode === 3) { // PF
+      return slots.find(s => s.player === null && s.label === 'PF') ||
+             slots.find(s => s.player === null && s.label === 'F') ||
+             slots.find(s => s.player === null && s.label === 'C' && !s.starter) ||
+             slots.find(s => s.player === null && s.label === '6M') ||
+             slots.find(s => s.player === null && s.label === 'UT') || null;
+    } else if (posCode === 4) { // C
+      return slots.find(s => s.player === null && s.label === 'C' && s.starter) ||
+             slots.find(s => s.player === null && s.label === 'C' && !s.starter) ||
+             slots.find(s => s.player === null && s.label === 'UT') || null;
+    } else if (posCode === 5) { // 6M
+      return slots.find(s => s.player === null && s.label === '6M') ||
+             slots.find(s => s.player === null && (s.label === 'UT' || s.label === 'G' || s.label === 'F')) || null;
+    } else { // RES
+      return slots.find(s => s.player === null && s.label === 'UT') ||
+             slots.find(s => s.player === null && (s.label === 'G' || s.label === 'F')) || null;
+    }
+  }
+
+  if (sport === 'wnba') {
+    const posCode = raw[1]; // 0:PG, 1:SG, 2:SF, 3:PF, 4:C, 5:G, 6:F
+    const slots = lineup.B;
+    if (posCode === 0) { // PG
+      return slots.find(s => s.player === null && s.label === 'PG') ||
+             slots.find(s => s.player === null && s.label === 'G') ||
+             slots.find(s => s.player === null && s.label === '6M') || null;
+    } else if (posCode === 1) { // SG
+      return slots.find(s => s.player === null && s.label === 'SG') ||
+             slots.find(s => s.player === null && s.label === 'G') ||
+             slots.find(s => s.player === null && s.label === '6M') || null;
+    } else if (posCode === 2) { // SF
+      return slots.find(s => s.player === null && s.label === 'SF') ||
+             slots.find(s => s.player === null && s.label === 'F') ||
+             slots.find(s => s.player === null && s.label === '6M') || null;
+    } else if (posCode === 3) { // PF
+      return slots.find(s => s.player === null && s.label === 'PF') ||
+             slots.find(s => s.player === null && s.label === 'F') ||
+             slots.find(s => s.player === null && s.label === '6M') || null;
+    } else if (posCode === 4) { // C
+      return slots.find(s => s.player === null && s.label === 'C') ||
+             slots.find(s => s.player === null && s.label === 'F') || null;
+    } else if (posCode === 5) { // G
+      return slots.find(s => s.player === null && s.label === 'G') ||
+             slots.find(s => s.player === null && (s.label === 'PG' || s.label === 'SG')) ||
+             slots.find(s => s.player === null && s.label === '6M') || null;
+    } else { // F
+      return slots.find(s => s.player === null && s.label === 'F') ||
+             slots.find(s => s.player === null && (s.label === 'SF' || s.label === 'PF')) ||
+             slots.find(s => s.player === null && s.label === '6M') || null;
+    }
+  }
+
+  if (sport === 'nfl') {
+    const posCode = raw[1]; // 0:QB, 1:RB, 2:WR, 3:TE, 4:OL, 5:DL, 6:LB, 7:CB, 8:S, 9:K
+    if (posCode <= 4) {
+      return lineup.OFF.find(s => s.player === null && s.code === posCode) || null;
+    } else {
+      return lineup.DEF.find(s => s.player === null && s.code === posCode) || null;
+    }
+  }
+
+  if (sport === 'nhl') {
+    const posCode = raw[1]; // 0:C, 1:LW, 2:RW, 3:D, 4:G, 5:F
+    if (posCode === 4) { // Goalie
+      return lineup.G.find(s => s.player === null) || null;
+    } else if (posCode === 3) { // Defense
+      return lineup.DEF.find(s => s.player === null) || null;
+    } else if (posCode === 0) { // Center
+      return lineup.FWD.find(s => s.player === null && s.code === 0) ||
+             lineup.FWD.find(s => s.player === null && s.code === 5) || null;
+    } else if (posCode === 1) { // Left Wing
+      return lineup.FWD.find(s => s.player === null && s.code === 1) ||
+             lineup.FWD.find(s => s.player === null && s.code === 5) || null;
+    } else if (posCode === 2) { // Right Wing
+      return lineup.FWD.find(s => s.player === null && s.code === 2) ||
+             lineup.FWD.find(s => s.player === null && s.code === 5) || null;
+    } else { // General Forward (5)
+      return lineup.FWD.find(s => s.player === null && s.code === 5) ||
+             lineup.FWD.find(s => s.player === null) || null;
+    }
+  }
+
+  if (sport === 'soccer' || sport === 'wsoccer') {
+    const posCode = raw[1]; // 0:GK, 1:CB, 2:LB, 3:RB, 4:CM, 5:LM, 6:RM, 7:ST, 8:W
+    const slots = lineup.H;
+    if (posCode === 0) { // GK
+      return slots.find(s => s.player === null && s.code === 0) || null;
+    } else if (posCode === 1) { // CB
+      return slots.find(s => s.player === null && s.code === 1) ||
+             slots.find(s => s.player === null && (s.code === 2 || s.code === 3)) || null;
+    } else if (posCode === 2) { // LB
+      return slots.find(s => s.player === null && s.code === 2) ||
+             slots.find(s => s.player === null && s.code === 1) ||
+             slots.find(s => s.player === null && s.code === 3) || null;
+    } else if (posCode === 3) { // RB
+      return slots.find(s => s.player === null && s.code === 3) ||
+             slots.find(s => s.player === null && s.code === 1) ||
+             slots.find(s => s.player === null && s.code === 2) || null;
+    } else if (posCode === 4) { // CM
+      return slots.find(s => s.player === null && s.code === 4) ||
+             slots.find(s => s.player === null && (s.code === 5 || s.code === 6 || s.code === 8)) || null;
+    } else if (posCode === 5) { // LM
+      return slots.find(s => s.player === null && s.code === 5) ||
+             slots.find(s => s.player === null && (s.code === 8 || s.code === 4 || s.code === 6)) || null;
+    } else if (posCode === 6) { // RM
+      return slots.find(s => s.player === null && s.code === 6) ||
+             slots.find(s => s.player === null && (s.code === 8 || s.code === 4 || s.code === 5)) || null;
+    } else if (posCode === 7) { // ST
+      return slots.find(s => s.player === null && s.code === 7) ||
+             slots.find(s => s.player === null && s.code === 8) || null;
+    } else if (posCode === 8) { // W
+      return slots.find(s => s.player === null && s.code === 8) ||
+             slots.find(s => s.player === null && (s.code === 5 || s.code === 6 || s.code === 7)) || null;
+    }
+  }
+
+  if (sport === 'tennis' || sport === 'wtennis') {
+    const posCode = raw[1]; // 0:S1, 1:S2, 2:S3, 3:S4, 4:D1, 5:D2, 6:RS, 7:RD
+    const slots = lineup.H;
+    if (posCode < 4 || posCode === 6) {
+      return slots.find(s => s.player === null && s.code === posCode) ||
+             slots.find(s => s.player === null && (s.code < 4 || s.code === 6)) || null;
+    } else {
+      return slots.find(s => s.player === null && s.code === posCode) ||
+             slots.find(s => s.player === null && (s.code === 4 || s.code === 5 || s.code === 7)) || null;
+    }
+  }
+
+  if (sport === 'golf' || sport === 'wgolf') {
+    const posCode = raw[1];
+    const slots = lineup.H;
+    return slots.find(s => s.player === null && s.code === posCode) ||
+           slots.find(s => s.player === null) || null;
+  }
+
+  return null;
+}
+
 // Render Player & Staff Cards Grid
 function renderPoolCardsUI(teamYear) {
   const poolContainer = document.getElementById('pool');
@@ -1324,27 +1613,29 @@ function renderPoolCardsUI(teamYear) {
                sport === 'soccer' ? SOCCER_DATA :
                sport === 'wsoccer' ? WSOCCER_DATA :
                sport === 'tennis' ? TENNIS_DATA :
-               sport === 'golf' ? GOLF_DATA : MLB_DATA;
+               sport === 'wtennis' ? WTENNIS_DATA :
+               sport === 'golf' ? GOLF_DATA :
+               sport === 'wgolf' ? WGOLF_DATA : MLB_DATA;
 
   const cardsGrid = document.createElement('div');
   cardsGrid.className = 'cards';
 
   // Front Office & Coaching Staff Cards
-  const staff = (sport === 'nba' || sport === 'wnba' || sport === 'nfl' || sport === 'nhl' || sport === 'soccer' || sport === 'wsoccer' || sport === 'tennis' || sport === 'golf') ? {
-    gm: teamYear.gm || { name: `${teamYear.t} ${sport === 'tennis' || sport === 'golf' ? 'Captain' : 'Front Office'}`, stat: sport === 'tennis' || sport === 'golf' ? 'Captain' : 'General Manager' },
-    coach: teamYear.coach || { name: `${sport === 'golf' ? 'Vice Captain' : 'Head Coach'} (${teamYear.t})`, stat: sport === 'golf' ? 'Vice Captain' : 'Head Coach' }
+  const staff = (sport === 'nba' || sport === 'wnba' || sport === 'nfl' || sport === 'nhl' || sport === 'soccer' || sport === 'wsoccer' || sport === 'tennis' || sport === 'wtennis' || sport === 'golf' || sport === 'wgolf') ? {
+    gm: teamYear.gm || { name: `${teamYear.t} ${sport === 'tennis' || sport === 'wtennis' || sport === 'golf' || sport === 'wgolf' ? 'Captain' : 'Front Office'}`, stat: sport === 'tennis' || sport === 'wtennis' || sport === 'golf' || sport === 'wgolf' ? 'Captain' : 'General Manager' },
+    coach: teamYear.coach || { name: `${sport === 'golf' || sport === 'wgolf' ? 'Vice Captain' : 'Head Coach'} (${teamYear.t})`, stat: sport === 'golf' || sport === 'wgolf' ? 'Vice Captain' : 'Head Coach' }
   } : getMLBStaffForTeam(teamYear);
 
   // 1. GM / Captain Card
   const gmName = staff.gm.name;
   const isGmDrafted = draftState.draftedPlayerNames.has(gmName);
-  const gmLabel = (sport === 'tennis' || sport === 'golf') ? 'CAP' : (sport === 'soccer' ? 'DIR' : 'GM');
+  const gmLabel = (sport === 'tennis' || sport === 'wtennis' || sport === 'golf' || sport === 'wgolf') ? 'CAP' : (sport === 'soccer' ? 'DIR' : 'GM');
   const gmCard = document.createElement('div');
   gmCard.className = 'pcard' + (isGmDrafted ? ' dead' : '');
   gmCard.innerHTML = `
     <span class="tag gm">${gmLabel}</span>
     <div class="nm">${gmName}</div>
-    <div class="meta">${teamYear.y} ${teamYear.t} · ${sport === 'tennis' || sport === 'golf' ? 'Captain' : 'Front Office'}</div>
+    <div class="meta">${teamYear.y} ${teamYear.t} · ${sport === 'tennis' || sport === 'wtennis' || sport === 'golf' || sport === 'wgolf' ? 'Captain' : 'Front Office'}</div>
     <button class="peekbtn" type="button">👁 Peek</button>
     <span class="qmark">?</span>
     <div class="peekline hidden">${staff.gm.stat}</div>
@@ -1379,15 +1670,15 @@ function renderPoolCardsUI(teamYear) {
   // 2. Coach / Manager / Vice Captain Card
   const coachName = staff.coach.name;
   const isCoachDrafted = draftState.draftedPlayerNames.has(coachName);
-  const coachLabel = (sport === 'nba' || sport === 'wnba' || sport === 'nfl' || sport === 'nhl' || sport === 'wsoccer' || sport === 'tennis') ? 'COACH' :
+  const coachLabel = (sport === 'nba' || sport === 'wnba' || sport === 'nfl' || sport === 'nhl' || sport === 'wsoccer' || sport === 'tennis' || sport === 'wtennis') ? 'COACH' :
                      sport === 'soccer' ? 'MGR' :
-                     sport === 'golf' ? 'VCAP' : 'MGR';
+                     (sport === 'golf' || sport === 'wgolf') ? 'VCAP' : 'MGR';
   const coachCard = document.createElement('div');
   coachCard.className = 'pcard' + (isCoachDrafted ? ' dead' : '');
   coachCard.innerHTML = `
     <span class="tag coach">${coachLabel}</span>
     <div class="nm">${coachName}</div>
-    <div class="meta">${teamYear.y} ${teamYear.t} · ${sport === 'golf' ? 'Vice Captain' : 'Head Coach'}</div>
+    <div class="meta">${teamYear.y} ${teamYear.t} · ${sport === 'golf' || sport === 'wgolf' ? 'Vice Captain' : 'Head Coach'}</div>
     <button class="peekbtn" type="button">👁 Peek</button>
     <span class="qmark">?</span>
     <div class="peekline hidden">${staff.coach.stat}</div>
@@ -1421,7 +1712,12 @@ function renderPoolCardsUI(teamYear) {
   cardsGrid.appendChild(coachCard);
 
   // Roster Players
-  teamYear.R.forEach(raw => {
+  const rosterRawList = (sport === 'mlb') ? [
+    ...((teamYear.H || []).map(raw => [0, ...raw])),
+    ...((teamYear.P || []).map(raw => [1, ...raw]))
+  ] : (teamYear.R || []);
+
+  rosterRawList.forEach(raw => {
     let playerName = 'Historical Player';
     let posLabel = 'ATH';
     let tagClass = '';
@@ -1435,7 +1731,7 @@ function renderPoolCardsUI(teamYear) {
       tagClass = raw[1] <= 4 ? 'b-star' : 'b-bench';
       const ppg = (raw[2] / 10).toFixed(1);
       const fg = (raw[5] / 10).toFixed(1) + '%';
-      const ts = (raw[11] / 10).toFixed(1) + '%';
+      const ts = (raw[11] ? (raw[11] / 10).toFixed(1) + '%' : (raw[5] / 10).toFixed(1) + '%');
       const tov = (raw[8] / 10).toFixed(1);
       peekStatStr = `${ppg} PPG · ${fg} FG% · ${ts} TS% · ${tov} TOV`;
 
@@ -1444,20 +1740,24 @@ function renderPoolCardsUI(teamYear) {
       playerName = data.names[nameIdx] || 'Historical Player';
       const posCode = raw[1];
       posLabel = NFL_POS_LABEL[posCode] || 'ATH';
-      tagClass = raw[1] <= 6 ? 'b-star' : 'b-bench';
-      if (raw[1] === 1) { // QB
+      tagClass = posCode <= 4 ? 'b-star' : 'b-bench';
+      if (posCode === 0) { // QB
         const yds = raw[2];
         const intP = raw[4];
-        const rtg = (raw[6] / 10).toFixed(1);
+        const rtg = (raw[5] / 10).toFixed(1);
         peekStatStr = `${yds} Pass Yds · ${intP} INT · ${rtg} Passer Rating`;
-      } else if (raw[1] === 2) { // RB
-        const yds = raw[2];
-        const ypc = (raw[4] / 10).toFixed(1);
-        peekStatStr = `${yds} Rush Yds · ${ypc} YPC · ${raw[5]} Fum`;
-      } else if (raw[1] <= 5) { // WR/TE/OL
-        peekStatStr = `${raw[2]} Rec Yds · ${raw[3]} Catches · ${(raw[5]/10).toFixed(1)} Drops/Blown`;
-      } else { // Defense
-        peekStatStr = `${raw[2]} Tackles · ${(raw[3]/10).toFixed(1)} Sacks · ${raw[4]} Missed Tackles`;
+      } else if (posCode === 1) { // RB
+        const yds = raw[6];
+        const tds = raw[7];
+        peekStatStr = `${yds} Rush Yds · ${tds} TD · ${raw[8]} Fum`;
+      } else if (posCode <= 3) { // WR/TE
+        peekStatStr = `${raw[6]} Rec Yds · ${raw[7]} TD · ${raw[8]} Drops/Fum`;
+      } else if (posCode === 4) { // OL
+        peekStatStr = `${raw[8]} Blown Blocks / Sacks Allowed`;
+      } else if (posCode <= 8) { // DL/LB/CB/S
+        peekStatStr = `${raw[9]} Tackles · ${(raw[10]/10).toFixed(1)} Sacks · ${raw[4] || 0} INT`;
+      } else { // K
+        peekStatStr = `Field Goal / Special Teams`;
       }
 
     } else if (sport === 'nhl') {
@@ -1465,15 +1765,15 @@ function renderPoolCardsUI(teamYear) {
       playerName = data.names[nameIdx] || 'Historical Player';
       const posCode = raw[1];
       posLabel = NHL_POS_LABEL[posCode] || 'F';
-      tagClass = posCode === 8 ? 'coach' : (posCode >= 6 ? 'b-bench' : 'b-star');
-      if (posCode === 8) { // Goalie
-        const gaa = (raw[2] / 100).toFixed(2);
-        const svPct = (raw[3] / 1000).toFixed(3);
-        peekStatStr = `${gaa} GAA · .${raw[3]} SV% · ${raw[4]} Losses`;
+      tagClass = posCode === 4 ? 'coach' : (posCode === 3 ? 'b-bench' : 'b-star');
+      if (posCode === 4) { // Goalie
+        const gaa = (raw[6] / 100).toFixed(2);
+        const svPct = (raw[7] / 1000).toFixed(3);
+        peekStatStr = `${gaa} GAA · .${raw[7]} SV% · ${raw[9] || raw[8]} Losses`;
       } else {
-        const pts = raw[2] + raw[3];
-        const pm = raw[4];
-        peekStatStr = `${raw[2]} G · ${raw[3]} A (${pts} PTS) · ${pm} +/- · ${raw[5]} PIM`;
+        const pts = raw[4] || (raw[2] + raw[3]);
+        const pm = raw[5];
+        peekStatStr = `${raw[2]} G · ${raw[3]} A (${pts} PTS) · ${pm} +/-`;
       }
 
     } else if (sport === 'soccer' || sport === 'wsoccer') {
@@ -1483,26 +1783,26 @@ function renderPoolCardsUI(teamYear) {
       posLabel = (sport === 'soccer' ? SOCCER_POS_LABEL[posCode] : WSOCCER_POS_LABEL[posCode]) || 'MID';
       tagClass = posCode === 0 ? 'coach' : (posCode >= 7 ? 'b-star' : 'b-bench');
       if (posCode === 0) {
-        peekStatStr = `${raw[2]} Apps · ${raw[4]} GA · ${raw[5]} Cards · Rating ${raw[6]/10}`;
+        peekStatStr = `${raw[4]} GA · ${raw[6]} Clean Sheets · Disaster ${raw[7] || raw[5]}`;
       } else {
-        peekStatStr = `${raw[2]} Apps · ${raw[3]} G · ${raw[5]} Cards · Form ${raw[6]/10}`;
+        peekStatStr = `${raw[2]} Goals · ${raw[3]} Assists · ${raw[4]} Apps`;
       }
 
-    } else if (sport === 'tennis') {
+    } else if (sport === 'tennis' || sport === 'wtennis') {
       const nameIdx = raw[0];
       playerName = data.names[nameIdx] || 'Historical Player';
       const posCode = raw[1];
-      posLabel = TENNIS_POS_LABEL[posCode] || 'S';
+      posLabel = (sport === 'wtennis' ? WTENNIS_POS_LABEL[posCode] : TENNIS_POS_LABEL[posCode]) || 'S';
       tagClass = posCode < 4 ? 'b-star' : (posCode < 6 ? 'coach' : 'b-bench');
-      peekStatStr = `${raw[2]}W–${raw[3]}L Rubbers · ${raw[4]} DFs · ${raw[5]} UEs · ${raw[6]}% BP`;
+      peekStatStr = `${raw[2]}W–${raw[3]}L Rubbers · ${raw[6]} DFs · ${raw[7]} UEs`;
 
-    } else if (sport === 'golf') {
+    } else if (sport === 'golf' || sport === 'wgolf') {
       const nameIdx = raw[0];
       playerName = data.names[nameIdx] || 'Historical Player';
       const posCode = raw[1];
-      posLabel = GOLF_POS_LABEL[posCode] || 'P';
+      posLabel = (sport === 'wgolf' ? WGOLF_POS_LABEL[posCode] : GOLF_POS_LABEL[posCode]) || 'P';
       tagClass = posCode < 4 ? 'b-star' : (posCode < 8 ? 'coach' : 'b-bench');
-      peekStatStr = `${(raw[2]/10).toFixed(1)}W–${(raw[3]/10).toFixed(1)}L Pts · ${raw[4]} Water · ${raw[5]} 3-Putts · +${(raw[6]/10).toFixed(1)} SG`;
+      peekStatStr = `${raw[2]}W–${raw[3]}L–${raw[4]}H · ${raw[5]} 3-Putts · ${raw[6]} Water Balls`;
 
     } else {
       // MLB
@@ -1524,13 +1824,16 @@ function renderPoolCardsUI(teamYear) {
     }
 
     const isAlreadyDrafted = draftState.draftedPlayerNames.has(playerName);
+    const eligibleSlot = isAlreadyDrafted ? null : findEligibleSlot(sport, raw, draftState.lineup);
+    const isPosFull = !isAlreadyDrafted && !eligibleSlot;
+
     const pcard = document.createElement('div');
-    pcard.className = 'pcard' + (isAlreadyDrafted ? ' dead' : '');
+    pcard.className = 'pcard' + (isAlreadyDrafted ? ' dead' : (isPosFull ? ' pos-full' : ''));
 
     pcard.innerHTML = `
       <span class="tag ${tagClass}">${posLabel}</span>
       <div class="nm">${playerName}</div>
-      <div class="meta">${teamYear.y} ${teamYear.t}</div>
+      <div class="meta">${teamYear.y} ${teamYear.t}${isPosFull ? ' · (POS FULL)' : ''}</div>
       <button class="peekbtn" type="button">👁 Peek</button>
       <span class="qmark">?</span>
       <div class="peekline hidden">${peekStatStr}</div>
@@ -1556,6 +1859,11 @@ function renderPoolCardsUI(teamYear) {
     pcard.onclick = () => {
       if (isAlreadyDrafted) {
         showToast('Player already drafted on your roster!');
+        return;
+      }
+      const targetSlot = findEligibleSlot(sport, raw, draftState.lineup);
+      if (!targetSlot) {
+        showToast(`No open ${posLabel} slot on your roster!`);
         return;
       }
       draftPlayerToRoster(playerName, raw, teamYear);
@@ -1593,6 +1901,12 @@ function draftStaffToRoster(kind, name, staffObj, teamYear) {
 function draftPlayerToRoster(name, raw, teamYear) {
   const sport = draftState.sport;
 
+  const targetSlot = findEligibleSlot(sport, raw, draftState.lineup);
+  if (!targetSlot) {
+    showToast('No open eligible slot for this position!');
+    return;
+  }
+
   if (sport === 'nba' || sport === 'wnba') {
     const posCode = raw[1];
     const pObj = {
@@ -1602,24 +1916,10 @@ function draftPlayerToRoster(name, raw, teamYear) {
       p: raw,
       src: { y: teamYear.y, t: teamYear.t }
     };
-
-    let targetSlot = draftState.lineup.B.find(s => s.player === null && s.code === posCode);
-    if (!targetSlot) {
-      targetSlot = draftState.lineup.B.find(s => s.player === null);
-    }
-
-    if (!targetSlot) {
-      showToast('Roster is already full!');
-      return;
-    }
-
     targetSlot.player = pObj;
-    draftState.draftedPlayerNames.add(name);
-    playSoundEffect('draft');
 
   } else if (sport === 'nfl') {
     const posCode = raw[1];
-    const isOffense = posCode <= 5;
     const pObj = {
       name,
       pos: NFL_POS_LABEL[posCode] || 'ATH',
@@ -1627,19 +1927,7 @@ function draftPlayerToRoster(name, raw, teamYear) {
       p: raw,
       src: { y: teamYear.y, t: teamYear.t }
     };
-
-    const targetList = isOffense ? draftState.lineup.OFF : draftState.lineup.DEF;
-    let targetSlot = targetList.find(s => s.player === null && s.code === posCode);
-    if (!targetSlot) targetSlot = targetList.find(s => s.player === null);
-
-    if (!targetSlot) {
-      showToast(`No open ${isOffense ? 'Offense' : 'Defense'} slots remaining!`);
-      return;
-    }
-
     targetSlot.player = pObj;
-    draftState.draftedPlayerNames.add(name);
-    playSoundEffect('draft');
 
   } else if (sport === 'nhl') {
     const posCode = raw[1];
@@ -1650,49 +1938,21 @@ function draftPlayerToRoster(name, raw, teamYear) {
       p: raw,
       src: { y: teamYear.y, t: teamYear.t }
     };
-
-    let targetSlot = null;
-    if (posCode === 8) { // Goalie
-      targetSlot = draftState.lineup.G.find(s => s.player === null);
-    } else if (posCode >= 6) { // Defense
-      targetSlot = draftState.lineup.DEF.find(s => s.player === null);
-    } else { // Forward
-      targetSlot = draftState.lineup.FWD.find(s => s.player === null);
-    }
-
-    if (!targetSlot) {
-      showToast(`No open ${posCode === 8 ? 'Goalie' : (posCode >= 6 ? 'Defense' : 'Forward')} slots remaining!`);
-      return;
-    }
-
     targetSlot.player = pObj;
-    draftState.draftedPlayerNames.add(name);
-    playSoundEffect('draft');
 
-  } else if (sport === 'soccer' || sport === 'wsoccer' || sport === 'tennis' || sport === 'golf') {
+  } else if (sport === 'soccer' || sport === 'wsoccer' || sport === 'tennis' || sport === 'wtennis' || sport === 'golf' || sport === 'wgolf') {
     const posCode = raw[1];
     const pObj = {
       name,
       pos: sport === 'soccer' ? (SOCCER_POS_LABEL[posCode] || 'MID') :
            sport === 'wsoccer' ? (WSOCCER_POS_LABEL[posCode] || 'MID') :
-           sport === 'tennis' ? (TENNIS_POS_LABEL[posCode] || 'S') :
+           (sport === 'tennis' || sport === 'wtennis') ? (TENNIS_POS_LABEL[posCode] || 'S') :
            (GOLF_POS_LABEL[posCode] || 'P'),
       raw,
       p: raw,
       src: { y: teamYear.y, t: teamYear.t }
     };
-
-    let targetSlot = draftState.lineup.H.find(s => s.player === null && s.code === posCode);
-    if (!targetSlot) targetSlot = draftState.lineup.H.find(s => s.player === null);
-
-    if (!targetSlot) {
-      showToast('Roster is already full!');
-      return;
-    }
-
     targetSlot.player = pObj;
-    draftState.draftedPlayerNames.add(name);
-    playSoundEffect('draft');
 
   } else {
     // MLB Drafting
@@ -1706,26 +1966,12 @@ function draftPlayerToRoster(name, raw, teamYear) {
       p: [posCode, raw[4], raw[5]],
       src: { y: teamYear.y, t: teamYear.t }
     };
-
-    let targetSlot = null;
-    if (isPitcher) {
-      const role = MLB_ROLE_TAG[posCode] || 'SP';
-      targetSlot = draftState.lineup.P.find(s => s.player === null && s.code === role);
-      if (!targetSlot) targetSlot = draftState.lineup.P.find(s => s.player === null);
-    } else {
-      targetSlot = draftState.lineup.H.find(s => s.player === null && s.code === posCode);
-      if (!targetSlot) targetSlot = draftState.lineup.H.find(s => s.player === null);
-    }
-
-    if (!targetSlot) {
-      showToast(`No open ${isPitcher ? 'pitching' : 'position'} slots remaining!`);
-      return;
-    }
-
     targetSlot.player = pObj;
-    draftState.draftedPlayerNames.add(name);
-    playSoundEffect('draft');
   }
+
+  draftState.draftedPlayerNames.add(name);
+  playSoundEffect('draft');
+  showToast(`Drafted ${name} to ${targetSlot.label}!`);
 
   updateDraftHeaderResources();
   renderLineupCardUI();
@@ -1750,7 +1996,9 @@ function completeDraftAndReveal() {
   else if (sport === 'soccer') simResult = simulateSoccerSeason(draftState);
   else if (sport === 'wsoccer') simResult = simulateWSoccerSeason(draftState);
   else if (sport === 'tennis') simResult = simulateTennisSeason(draftState);
+  else if (sport === 'wtennis') simResult = simulateWTennisSeason(draftState);
   else if (sport === 'golf') simResult = simulateGolfSeason(draftState);
+  else if (sport === 'wgolf') simResult = simulateWGolfSeason(draftState);
   else simResult = simulateMLBSeason(draftState);
 
   lastCompletedRecord = {
@@ -1775,8 +2023,9 @@ function completeDraftAndReveal() {
     if (sport === 'nba') unlockTrophy('pure0_82');
     else if (sport === 'nfl') unlockTrophy('sub1_nfl');
     else if (sport === 'tennis') unlockTrophy('rubbers0_tennis');
+    else if (sport === 'wtennis') unlockTrophy('rubbers0_wtennis');
     else if (sport === 'mlb') unlockTrophy('pure0_162');
-  } else if (simResult.wins <= (sport === 'nfl' ? 1 : sport === 'wnba' ? 3 : sport === 'soccer' ? 2 : sport === 'wsoccer' ? 2 : sport === 'tennis' ? 3 : sport === 'golf' ? 9 : sport === 'nba' ? 7 : sport === 'nhl' ? 10 : 25)) {
+  } else if (simResult.wins <= (sport === 'nfl' ? 1 : (sport === 'wnba' ? 3 : (sport === 'soccer' || sport === 'wsoccer' ? 2 : (sport === 'tennis' || sport === 'wtennis' ? 3 : (sport === 'golf' || sport === 'wgolf' ? 9 : (sport === 'nba' ? 7 : (sport === 'nhl' ? 10 : 25)))))))) {
     verdictEl.className = 'verdict bad';
     verdictEl.textContent = sport === 'nfl' ? `🦁 2008 DETROIT LIONS TERRITORY! HISTORIC GRIDIRON COLLAPSE!` :
                             sport === 'nhl' ? `🏒 1975 WASHINGTON CAPITALS TERRITORY! FROZEN RECORD DISASTER!` :
@@ -1784,7 +2033,9 @@ function completeDraftAndReveal() {
                             sport === 'soccer' ? `🐏 2008 DERBY COUNTY TERRITORY (11 PTS)! RELEGATION MASTERPIECE!` :
                             sport === 'wsoccer' ? `☁️ 2018 SKY BLUE FC TERRITORY (9 PTS)! HISTORIC NWSL DROUGHT!` :
                             sport === 'tennis' ? `🎾 2000 GREAT BRITAIN 0–5 WHITEWASH TERRITORY! COMPLETE RUBBER COLLAPSE!` :
+                            sport === 'wtennis' ? `🎾 2004 ARGENTINA FED CUP WHITEWASH TERRITORY! COMPLETE RUBBER COLLAPSE!` :
                             sport === 'golf' ? `⛳ 2004 OAKLAND HILLS HAL SUTTON TERRITORY! RYDER CUP DEMOLITION!` :
+                            sport === 'wgolf' ? `⛳ 2013 COLORADO GOLF CLUB 10–18 TERRITORY! SOLHEIM CUP DEMOLITION!` :
                             sport === 'nba' ? `🐱 SURPASSED THE 2012 BOBCATS (7–59)! A TRUE TANKING MASTERPIECE!` :
                             `🕷️ ECLIPSED THE 1899 CLEVELAND SPIDERS (20–134)! COSMIC FUTILITY!`;
     if (sport === 'nfl') unlockTrophy('sub1_nfl');
@@ -1793,10 +2044,12 @@ function completeDraftAndReveal() {
     if (sport === 'soccer') unlockTrophy('sub12_soccer');
     if (sport === 'wsoccer') unlockTrophy('sub10_wsoccer');
     if (sport === 'tennis') unlockTrophy('rubbers0_tennis');
+    if (sport === 'wtennis') unlockTrophy('rubbers0_wtennis');
     if (sport === 'golf') unlockTrophy('hal_sutton_golf');
+    if (sport === 'wgolf') unlockTrophy('colorado13_wgolf');
     if (sport === 'nba') unlockTrophy('sub10_nba');
     if (sport === 'mlb') unlockTrophy('sub30');
-  } else if (simResult.wins <= (sport === 'nfl' ? 4 : sport === 'wnba' ? 8 : sport === 'soccer' ? 6 : sport === 'wsoccer' ? 5 : sport === 'tennis' ? 7 : sport === 'golf' ? 12 : sport === 'nba' ? 20 : sport === 'nhl' ? 22 : 45)) {
+  } else if (simResult.wins <= (sport === 'nfl' ? 4 : (sport === 'wnba' ? 8 : (sport === 'soccer' ? 6 : (sport === 'wsoccer' ? 5 : (sport === 'tennis' || sport === 'wtennis' ? 7 : (sport === 'golf' || sport === 'wgolf' ? 12 : (sport === 'nba' ? 20 : (sport === 'nhl' ? 22 : 45))))))))) {
     verdictEl.className = 'verdict';
     verdictEl.textContent = `📉 Masterclass in tanking. Top lottery draft position secured with ease.`;
   } else {
@@ -1812,9 +2065,9 @@ function completeDraftAndReveal() {
     boxEl.textContent = `Goals/G: ${simResult.goalsPerGame} · Allowed/G: ${simResult.goalsAgainstPerGame} · Goal Diff: ${simResult.goalDiff} · Save %: .${Math.round(simResult.teamSvPct*1000)}`;
   } else if (sport === 'soccer' || sport === 'wsoccer') {
     boxEl.textContent = `Points: ${simResult.points || (simResult.wins*3 + (simResult.draws||0))} Pts · Goals/Match: ${simResult.goalsPerMatch || (simResult.goalsFor/38).toFixed(2)} · Conceded/Match: ${simResult.goalsAgainstPerMatch || (simResult.goalsAgainst/38).toFixed(2)} · Goal Diff: ${simResult.goalDiff}`;
-  } else if (sport === 'tennis') {
+  } else if (sport === 'tennis' || sport === 'wtennis') {
     boxEl.textContent = `Rubbers Won: ${simResult.wins} · Rubbers Lost: ${simResult.losses} · Unforced Errors/Match: ${simResult.unforcedErrorsPerMatch || 38} · Break Pt Conv: ${simResult.breakPointPct || 16}%`;
-  } else if (sport === 'golf') {
+  } else if (sport === 'golf' || sport === 'wgolf') {
     boxEl.textContent = `Total Points: ${simResult.wins} / 28 · Water Hazards: ${simResult.totalWaterHazards || 24} · 3-Putts: ${simResult.totalThreePutts || 31} · Strokes Gained: ${simResult.strokesGainedTotal || '+18.4'}`;
   } else {
     boxEl.textContent = `Runs Scored/G: ${simResult.rsg} · Runs Allowed/G: ${simResult.rag} · Team OPS: .${Math.round(simResult.avgOps * 1000)} · ERA: ${simResult.compositeEra}`;
@@ -1870,8 +2123,10 @@ function animateRecordNumbers(finalW, finalL) {
 // Render Month-by-Month Chronicle UI
 function renderTimelineMonthsUI(months) {
   const container = document.getElementById('rMonthsGrid');
+  if (!container) return;
   container.innerHTML = '';
-  const sport = draftState.sport;
+  if (!months || !Array.isArray(months)) return;
+  const sport = draftState ? draftState.sport : currentSport;
 
   months.forEach((m, idx) => {
     const card = document.createElement('div');
@@ -1949,8 +2204,8 @@ function renderTimelineMonthsUI(months) {
                  sport === 'wnba' ? wnbaEvents :
                  sport === 'soccer' ? soccerEvents :
                  sport === 'wsoccer' ? wsoccerEvents :
-                 sport === 'tennis' ? tennisEvents :
-                 sport === 'golf' ? golfEvents :
+                 (sport === 'tennis' || sport === 'wtennis') ? tennisEvents :
+                 (sport === 'golf' || sport === 'wgolf') ? golfEvents :
                  sport === 'nba' ? nbaEvents : mlbEvents;
 
     const eventText = pool[idx % pool.length];
@@ -1989,7 +2244,9 @@ function setupShowdownSectionUI() {
                      sport === 'soccer' ? SOCCER_SHOWDOWN_BENCHMARKS :
                      sport === 'wsoccer' ? WSOCCER_SHOWDOWN_BENCHMARKS :
                      sport === 'tennis' ? TENNIS_SHOWDOWN_BENCHMARKS :
-                     sport === 'golf' ? GOLF_SHOWDOWN_BENCHMARKS : MLB_SHOWDOWN_BENCHMARKS;
+                     sport === 'wtennis' ? WTENNIS_SHOWDOWN_BENCHMARKS :
+                     sport === 'golf' ? GOLF_SHOWDOWN_BENCHMARKS :
+                     sport === 'wgolf' ? WGOLF_SHOWDOWN_BENCHMARKS : MLB_SHOWDOWN_BENCHMARKS;
 
   Object.keys(benchmarks).forEach(key => {
     const b = benchmarks[key];
@@ -2013,7 +2270,9 @@ function runShowdownSeriesSimulation() {
                      sport === 'soccer' ? SOCCER_SHOWDOWN_BENCHMARKS :
                      sport === 'wsoccer' ? WSOCCER_SHOWDOWN_BENCHMARKS :
                      sport === 'tennis' ? TENNIS_SHOWDOWN_BENCHMARKS :
-                     sport === 'golf' ? GOLF_SHOWDOWN_BENCHMARKS : MLB_SHOWDOWN_BENCHMARKS;
+                     sport === 'wtennis' ? WTENNIS_SHOWDOWN_BENCHMARKS :
+                     sport === 'golf' ? GOLF_SHOWDOWN_BENCHMARKS :
+                     sport === 'wgolf' ? WGOLF_SHOWDOWN_BENCHMARKS : MLB_SHOWDOWN_BENCHMARKS;
   const oppKey = document.getElementById('showdownOpponent').value;
   const opp = benchmarks[oppKey];
 
@@ -2022,8 +2281,8 @@ function runShowdownSeriesSimulation() {
 
   let myWins = 0, oppWins = 0;
   const gameLogs = [];
-  const maxGames = (sport === 'nfl' || sport === 'tennis' || sport === 'golf') ? (sport === 'golf' ? 28 : (sport === 'tennis' ? 5 : 1)) : (sport === 'wnba' ? 5 : (sport === 'soccer' || sport === 'wsoccer' ? 2 : 7));
-  const reqWins = sport === 'nfl' ? 1 : sport === 'golf' ? 15 : sport === 'tennis' ? 3 : sport === 'wnba' ? 3 : (sport === 'soccer' || sport === 'wsoccer' ? 2 : 4);
+  const maxGames = (sport === 'nfl' || sport === 'tennis' || sport === 'wtennis' || sport === 'golf' || sport === 'wgolf') ? ((sport === 'golf' || sport === 'wgolf') ? 28 : ((sport === 'tennis' || sport === 'wtennis') ? 5 : 1)) : (sport === 'wnba' ? 5 : (sport === 'soccer' || sport === 'wsoccer' ? 2 : 7));
+  const reqWins = sport === 'nfl' ? 1 : ((sport === 'golf' || sport === 'wgolf') ? 15 : ((sport === 'tennis' || sport === 'wtennis') ? 3 : (sport === 'wnba' ? 3 : (sport === 'soccer' || sport === 'wsoccer' ? 2 : 4))));
 
   for (let g = 1; g <= maxGames; g++) {
     if (myWins === reqWins || oppWins === reqWins) break;
@@ -2047,11 +2306,11 @@ function runShowdownSeriesSimulation() {
       const myG = isMyWin ? Math.floor(Math.random() * 2) + 1 : 0;
       const oppG = isMyWin ? myG - 1 : myG + (Math.floor(Math.random() * 3) + 1);
       scoreStr = `${draftState.teamName} ${myG}, ${opp.name} ${oppG}`;
-    } else if (sport === 'tennis') {
+    } else if (sport === 'tennis' || sport === 'wtennis') {
       const mySets = isMyWin ? 2 : Math.floor(Math.random() * 2);
       const oppSets = isMyWin ? Math.floor(Math.random() * 2) : 2;
       scoreStr = `${draftState.teamName} ${mySets} Sets, ${opp.name} ${oppSets} Sets`;
-    } else if (sport === 'golf') {
+    } else if (sport === 'golf' || sport === 'wgolf') {
       const margin = isMyWin ? (Math.random() < 0.5 ? '1 UP' : '2&1') : (Math.random() < 0.5 ? '3&2' : '4&3');
       scoreStr = `${isMyWin ? draftState.teamName : opp.name} wins (${margin})`;
     } else {
@@ -2172,8 +2431,8 @@ function renderDisastersTickerUI() {
                sport === 'wnba' ? wnbaHeadlines :
                sport === 'soccer' ? soccerHeadlines :
                sport === 'wsoccer' ? wsoccerHeadlines :
-               sport === 'tennis' ? tennisHeadlines :
-               sport === 'golf' ? golfHeadlines :
+               (sport === 'tennis' || sport === 'wtennis') ? tennisHeadlines :
+               (sport === 'golf' || sport === 'wgolf') ? golfHeadlines :
                sport === 'nba' ? nbaHeadlines : mlbHeadlines;
 
   pool.forEach(h => {
@@ -2192,7 +2451,7 @@ function renderScoutingWreckageUI() {
   const players = (sport === 'nba' || sport === 'wnba') ? draftState.lineup.B.map(s => s.player).filter(Boolean) :
                   sport === 'nfl' ? [...draftState.lineup.OFF, ...draftState.lineup.DEF].map(s => s.player).filter(Boolean) :
                   sport === 'nhl' ? [...draftState.lineup.FWD, ...draftState.lineup.DEF, ...draftState.lineup.G].map(s => s.player).filter(Boolean) :
-                  (sport === 'soccer' || sport === 'wsoccer' || sport === 'tennis' || sport === 'golf') ? draftState.lineup.H.map(s => s.player).filter(Boolean) :
+                  (sport === 'soccer' || sport === 'wsoccer' || sport === 'tennis' || sport === 'wtennis' || sport === 'golf' || sport === 'wgolf') ? draftState.lineup.H.map(s => s.player).filter(Boolean) :
                   [...draftState.lineup.H, ...draftState.lineup.P].map(s => s.player).filter(Boolean);
 
   const worstP = players[0] || { name: 'Futility Legend', src: { y: 2000, t: 'Tankers' } };
@@ -2213,13 +2472,13 @@ function renderRosterFlipCardsUI() {
   const sport = draftState.sport;
   const staffSlots = [
     draftState.lineup.GM[0],
-    (sport === 'nba' || sport === 'wnba' || sport === 'nfl' || sport === 'nhl' || sport === 'soccer' || sport === 'wsoccer' || sport === 'tennis' || sport === 'golf') ? draftState.lineup.COACH[0] : draftState.lineup.MGR[0]
+    (sport === 'nba' || sport === 'wnba' || sport === 'nfl' || sport === 'nhl' || sport === 'soccer' || sport === 'wsoccer' || sport === 'tennis' || sport === 'wtennis' || sport === 'golf' || sport === 'wgolf') ? draftState.lineup.COACH[0] : draftState.lineup.MGR[0]
   ];
 
   const playerSlots = (sport === 'nba' || sport === 'wnba') ? draftState.lineup.B :
                       sport === 'nfl' ? [...draftState.lineup.OFF, ...draftState.lineup.DEF] :
                       sport === 'nhl' ? [...draftState.lineup.FWD, ...draftState.lineup.DEF, ...draftState.lineup.G] :
-                      (sport === 'soccer' || sport === 'wsoccer' || sport === 'tennis' || sport === 'golf') ? draftState.lineup.H :
+                      (sport === 'soccer' || sport === 'wsoccer' || sport === 'tennis' || sport === 'wtennis' || sport === 'golf' || sport === 'wgolf') ? draftState.lineup.H :
                       [...draftState.lineup.H, ...draftState.lineup.P];
 
   const allSlots = [...staffSlots, ...playerSlots];
@@ -2237,16 +2496,16 @@ function renderRosterFlipCardsUI() {
 
     if (slot.kind === 'GM') {
       backStatLines = `
-        <div class="statline"><span>Role:</span> <b>${sport === 'tennis' || sport === 'golf' ? 'Captain' : (sport === 'soccer' ? 'Sporting Director' : 'General Manager')}</b></div>
+        <div class="statline"><span>Role:</span> <b>${sport === 'tennis' || sport === 'wtennis' || sport === 'golf' || sport === 'wgolf' ? 'Captain' : (sport === 'soccer' ? 'Sporting Director' : 'General Manager')}</b></div>
         <div class="statline"><span>Legacy:</span> <b>${p.stat || 'Executive Blueprint'}</b></div>
       `;
       stampText = 'FRONT OFFICE';
     } else if (slot.kind === 'COACH' || slot.kind === 'MGR') {
       backStatLines = `
-        <div class="statline"><span>Role:</span> <b>${sport === 'golf' ? 'Vice Captain' : (slot.label === 'COACH' ? 'Head Coach' : 'Field Manager')}</b></div>
+        <div class="statline"><span>Role:</span> <b>${sport === 'golf' || sport === 'wgolf' ? 'Vice Captain' : (slot.label === 'COACH' ? 'Head Coach' : 'Field Manager')}</b></div>
         <div class="statline"><span>Tactics:</span> <b>${p.stat || 'Tactical Blueprint'}</b></div>
       `;
-      stampText = sport === 'golf' ? 'VICE CAPTAIN' : (slot.label === 'COACH' ? 'HEAD COACH' : 'MANAGER');
+      stampText = (sport === 'golf' || sport === 'wgolf') ? 'VICE CAPTAIN' : (slot.label === 'COACH' ? 'HEAD COACH' : 'MANAGER');
     } else if (sport === 'nba' || sport === 'wnba') {
       const ppg = (p.p[2] / 10).toFixed(1);
       const rpg = (p.p[3] / 10).toFixed(1);
@@ -2285,14 +2544,14 @@ function renderRosterFlipCardsUI() {
       `;
       stampText = 'RELEGATION';
 
-    } else if (sport === 'tennis') {
+    } else if (sport === 'tennis' || sport === 'wtennis') {
       backStatLines = `
         <div class="statline"><span>Slot:</span> <b>${p.pos || 'S'}</b></div>
         <div class="statline"><span>Record:</span> <b>${p.raw ? p.raw[2] : 0}W – ${p.raw ? p.raw[3] : 0}L Rubbers</b></div>
       `;
       stampText = 'DOUBLE FAULT';
 
-    } else if (sport === 'golf') {
+    } else if (sport === 'golf' || sport === 'wgolf') {
       backStatLines = `
         <div class="statline"><span>Slot:</span> <b>${p.pos || 'P'}</b></div>
         <div class="statline"><span>Points:</span> <b>${p.raw ? (p.raw[2]/10).toFixed(1) : 0}W – ${p.raw ? (p.raw[3]/10).toFixed(1) : 0}L</b></div>
@@ -2321,16 +2580,18 @@ function renderRosterFlipCardsUI() {
       }
     }
 
+    const srcStr = p.src ? `${p.src.y || ''} ${p.src.t || ''}`.trim() : 'Historical';
+
     flip.innerHTML = `
       <div class="flip-in">
         <div class="face front">
           <span class="pos ${slot.kind === 'GM' ? 'gm-pos' : (slot.kind === 'COACH' || slot.kind === 'MGR' ? 'coach-pos' : '')}">${slot.label}</span>
           <div class="nm">${p.name}</div>
-          <div style="font-size:.7rem;color:var(--chalk-dim)">${p.src.y} ${p.src.t}</div>
+          <div style="font-size:.7rem;color:var(--chalk-dim)">${srcStr}</div>
         </div>
         <div class="face back">
           <div class="nm">${p.name}</div>
-          <div class="src">${p.src.y} ${p.src.t} · ${slot.label}</div>
+          <div class="src">${srcStr} · ${slot.label}</div>
           ${backStatLines}
           <div class="stamp ${stampClass}">${stampText}</div>
         </div>
@@ -2377,7 +2638,7 @@ function bindRevealButtonsUI() {
     const players = (sport === 'nba' || sport === 'wnba') ? draftState.lineup.B.map(s => s.player).filter(Boolean) :
                     sport === 'nfl' ? [...draftState.lineup.OFF, ...draftState.lineup.DEF].map(s => s.player).filter(Boolean) :
                     sport === 'nhl' ? [...draftState.lineup.FWD, ...draftState.lineup.DEF, ...draftState.lineup.G].map(s => s.player).filter(Boolean) :
-                    (sport === 'soccer' || sport === 'wsoccer' || sport === 'tennis' || sport === 'golf') ? draftState.lineup.H.map(s => s.player).filter(Boolean) :
+                    (sport === 'soccer' || sport === 'wsoccer' || sport === 'tennis' || sport === 'wtennis' || sport === 'golf' || sport === 'wgolf') ? draftState.lineup.H.map(s => s.player).filter(Boolean) :
                     [...draftState.lineup.H, ...draftState.lineup.P].map(s => s.player).filter(Boolean);
 
     const worst = players[0] ? players[0].name : 'Unknown';
@@ -2466,8 +2727,10 @@ function openGameScorebookModal(label) {
                   sport === 'wnba' ? 'Houston Comets' :
                   sport === 'soccer' ? 'Manchester Invincibles' :
                   sport === 'wsoccer' ? 'Portland Thorns Dynasty' :
-                  sport === 'tennis' ? 'Team World All-Stars' :
-                  sport === 'golf' ? 'European Ryder Cup Squad' : '1927 Yankees';
+                  sport === 'tennis' ? 'Davis Cup World Champions' :
+                  sport === 'wtennis' ? 'Billie Jean King Cup Champions' :
+                  sport === 'golf' ? 'European Ryder Cup Squad' :
+                  sport === 'wgolf' ? 'European Solheim Cup Squad' : '1927 Yankees';
 
   const container = document.getElementById('sbDynamicContainer');
   document.getElementById('sbModalHeaderTitle').textContent = `📖 Official Game Ledger — ${label}`;
@@ -2492,12 +2755,12 @@ function openGameScorebookModal(label) {
     const playersB = [{ name:'Opponent Ace', pos:'FWD' }];
     const data = (sport === 'soccer' ? generateSoccerGameData : generateWSoccerGameData)(teamName, oppName, playersA, playersB);
     container.innerHTML = (sport === 'soccer' ? renderSoccerScorebookHTML : renderWSoccerScorebookHTML)(data);
-  } else if (sport === 'tennis') {
+  } else if (sport === 'tennis' || sport === 'wtennis') {
     const playersA = draftState ? draftState.lineup.H.map(s => s.player).filter(Boolean) : [{ name:'Tank Ace', pos:'S1' }];
     const playersB = [{ name:'Opponent Ace', pos:'S1' }];
     const data = generateTennisGameData(teamName, oppName, playersA, playersB);
     container.innerHTML = renderTennisScorebookHTML(data);
-  } else if (sport === 'golf') {
+  } else if (sport === 'golf' || sport === 'wgolf') {
     const playersA = draftState ? draftState.lineup.H.map(s => s.player).filter(Boolean) : [{ name:'Tank Captain', pos:'P1' }];
     const playersB = [{ name:'Opponent Captain', pos:'P1' }];
     const data = generateGolfGameData(teamName, oppName, playersA, playersB);
@@ -2519,7 +2782,7 @@ function openVintageCardModal() {
   const players = (sport === 'nba' || sport === 'wnba') ? draftState.lineup.B.map(s => s.player).filter(Boolean) :
                   sport === 'nfl' ? [...draftState.lineup.OFF, ...draftState.lineup.DEF].map(s => s.player).filter(Boolean) :
                   sport === 'nhl' ? [...draftState.lineup.FWD, ...draftState.lineup.DEF, ...draftState.lineup.G].map(s => s.player).filter(Boolean) :
-                  (sport === 'soccer' || sport === 'wsoccer' || sport === 'tennis' || sport === 'golf') ? draftState.lineup.H.map(s => s.player).filter(Boolean) :
+                  (sport === 'soccer' || sport === 'wsoccer' || sport === 'tennis' || sport === 'wtennis' || sport === 'golf' || sport === 'wgolf') ? draftState.lineup.H.map(s => s.player).filter(Boolean) :
                   [...draftState.lineup.H, ...draftState.lineup.P].map(s => s.player).filter(Boolean);
 
   drawVintageSouvenirCard(
@@ -2536,6 +2799,7 @@ function openVintageCardModal() {
 
 function openLeaderboardModal() {
   const tbody = document.getElementById('lbTableBody');
+  if (!tbody) return;
   tbody.innerHTML = '';
   const entries = getLocalLeaderboard('all');
 
@@ -2545,19 +2809,22 @@ function openLeaderboardModal() {
     nfl: '🏈 NFL',
     nhl: '🏒 NHL',
     wnba: '🏀 WNBA',
-    soccer: '⚽ Soccer',
-    wsoccer: '⚽ W-Soccer',
-    tennis: '🎾 Tennis',
-    golf: '⛳ Golf'
+    soccer: '⚽ Soccer (M)',
+    wsoccer: '⚽ Soccer (W)',
+    tennis: '🎾 Tennis (M)',
+    wtennis: '🎾 Tennis (W)',
+    golf: '⛳ Golf (M)',
+    wgolf: '⛳ Golf (W)'
   };
 
-  entries.forEach((e, idx) => {
+  (entries || []).forEach((e, idx) => {
     const tr = document.createElement('tr');
     const badgeClass = e.diff && e.diff.includes('Rookie') ? 'easy' : 'hard';
+    const recParts = (e.record || '0–0').split('–');
     tr.innerHTML = `
       <td class="lb-rank">#${idx + 1}</td>
-      <td class="lb-record"><span class="w">${e.record.split('–')[0]}</span>–<span class="l">${e.record.split('–')[1]}</span></td>
-      <td><b>${e.team}</b> <span class="lb-badge ${badgeClass}">${e.diff || 'Standard'}</span></td>
+      <td class="lb-record"><span class="w">${recParts[0] || '0'}</span>–<span class="l">${recParts[1] || '0'}</span></td>
+      <td><b>${e.team || 'Team'}</b> <span class="lb-badge ${badgeClass}">${e.diff || 'Standard'}</span></td>
       <td>${sportIcons[e.sport] || '🏆 Sport'}</td>
       <td style="color:var(--red)">${e.worst || '—'}</td>
       <td style="color:var(--gold)">${e.anchor || '—'}</td>
@@ -2570,11 +2837,12 @@ function openLeaderboardModal() {
 
 function openTrophiesModal() {
   const grid = document.getElementById('trophyGrid');
+  if (!grid) return;
   grid.innerHTML = '';
   const unlocked = getUnlockedTrophies();
 
-  TROPHIES.forEach(t => {
-    const isUnlocked = unlocked.includes(t.id);
+  (TROPHIES || []).forEach(t => {
+    const isUnlocked = Array.isArray(unlocked) && unlocked.includes(t.id);
     const card = document.createElement('div');
     card.className = 'trophy-card' + (isUnlocked ? ' unlocked' : '');
     card.innerHTML = `
@@ -2603,15 +2871,16 @@ function openWorstPossibleTeamModal() {
   document.getElementById('wcOptimalStats').textContent = `Theoretical Lowest Win Ceiling`;
 
   const grid = document.getElementById('worstTeamGrid');
+  if (!grid) return;
   grid.innerHTML = '';
 
-  const slots = (sport === 'nba' || sport === 'wnba') ? draftState.lineup.B :
-                sport === 'nfl' ? [...draftState.lineup.OFF, ...draftState.lineup.DEF] :
-                sport === 'nhl' ? [...draftState.lineup.FWD, ...draftState.lineup.DEF, ...draftState.lineup.G] :
-                (sport === 'soccer' || sport === 'wsoccer' || sport === 'tennis' || sport === 'golf') ? draftState.lineup.H :
-                [...draftState.lineup.H, ...draftState.lineup.P];
+  const slots = (sport === 'nba' || sport === 'wnba') ? (draftState.lineup.B || []) :
+                sport === 'nfl' ? [...(draftState.lineup.OFF || []), ...(draftState.lineup.DEF || [])] :
+                sport === 'nhl' ? [...(draftState.lineup.FWD || []), ...(draftState.lineup.DEF || []), ...(draftState.lineup.G || [])] :
+                (sport === 'soccer' || sport === 'wsoccer' || sport === 'tennis' || sport === 'wtennis' || sport === 'golf' || sport === 'wgolf') ? (draftState.lineup.H || []) :
+                [...(draftState.lineup.H || []), ...(draftState.lineup.P || [])];
 
-  slots.forEach(s => {
+  (slots || []).forEach(s => {
     const p = s.player;
     if (!p) return;
     const card = document.createElement('div');
@@ -2626,19 +2895,20 @@ function openWorstPossibleTeamModal() {
       statText = `Position: ${s.label} · Season TOI: 900+`;
     } else if (sport === 'soccer' || sport === 'wsoccer') {
       statText = `Apps: ${p.raw ? p.raw[2] : 0} · <b>GA: ${p.raw ? p.raw[4] : 0}</b> · Rating: ${(p.raw && p.raw[6]) ? (p.raw[6]/10).toFixed(1) : '4.5'}`;
-    } else if (sport === 'tennis') {
+    } else if (sport === 'tennis' || sport === 'wtennis') {
       statText = `Rubbers: ${p.raw ? p.raw[2] : 0}W–${p.raw ? p.raw[3] : 0}L · <b>DFs: ${p.raw ? p.raw[4] : 0}</b> · UEs: ${p.raw ? p.raw[5] : 0}`;
-    } else if (sport === 'golf') {
+    } else if (sport === 'golf' || sport === 'wgolf') {
       statText = `Points: ${(p.raw && p.raw[2]) ? (p.raw[2]/10).toFixed(1) : '0.0'} · <b>Water: ${p.raw ? p.raw[4] : 0}</b> · 3-Putts: ${p.raw ? p.raw[5] : 0}`;
     } else {
       if (p.kind === 'H') statText = `<b>OPS: .${p.p[1]}</b> · PA: ${p.p[2] || 300}`;
       else statText = `<b>ERA: ${(p.p[1]/100).toFixed(2)}</b> · IP: ${p.p[2] || 100}`;
     }
 
+    const srcStr = p.src ? `${p.src.y || ''} ${p.src.t || ''}`.trim() : 'Historical';
     card.innerHTML = `
       <div class="w-pos">${s.label}</div>
       <div class="w-name">${p.name}</div>
-      <div class="w-team">${p.src.y} ${p.src.t}</div>
+      <div class="w-team">${srcStr}</div>
       <div class="w-stat">${statText}</div>
     `;
     grid.appendChild(card);
