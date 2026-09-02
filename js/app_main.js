@@ -1629,13 +1629,14 @@ function renderPoolCardsUI(teamYear) {
   // 1. GM / Captain Card
   const gmName = staff.gm.name;
   const isGmDrafted = draftState.draftedPlayerNames.has(gmName);
+  const isGmFull = !isGmDrafted && draftState.lineup.GM && draftState.lineup.GM[0] && draftState.lineup.GM[0].player !== null;
   const gmLabel = (sport === 'tennis' || sport === 'wtennis' || sport === 'golf' || sport === 'wgolf') ? 'CAP' : (sport === 'soccer' ? 'DIR' : 'GM');
   const gmCard = document.createElement('div');
-  gmCard.className = 'pcard' + (isGmDrafted ? ' dead' : '');
+  gmCard.className = 'pcard' + (isGmDrafted ? ' dead' : (isGmFull ? ' pos-full ineligible' : ''));
   gmCard.innerHTML = `
     <span class="tag gm">${gmLabel}</span>
     <div class="nm">${gmName}</div>
-    <div class="meta">${teamYear.y} ${teamYear.t} · ${sport === 'tennis' || sport === 'wtennis' || sport === 'golf' || sport === 'wgolf' ? 'Captain' : 'Front Office'}</div>
+    <div class="meta">${teamYear.y} ${teamYear.t} · ${sport === 'tennis' || sport === 'wtennis' || sport === 'golf' || sport === 'wgolf' ? 'Captain' : 'Front Office'}${isGmDrafted ? ' · (DRAFTED)' : (isGmFull ? ' · (FILLED)' : '')}</div>
     <button class="peekbtn" type="button">👁 Peek</button>
     <span class="qmark">?</span>
     <div class="peekline hidden">${staff.gm.stat}</div>
@@ -1670,15 +1671,17 @@ function renderPoolCardsUI(teamYear) {
   // 2. Coach / Manager / Vice Captain Card
   const coachName = staff.coach.name;
   const isCoachDrafted = draftState.draftedPlayerNames.has(coachName);
+  const targetKey = 'COACH' in draftState.lineup ? 'COACH' : 'MGR';
+  const isCoachFull = !isCoachDrafted && draftState.lineup[targetKey] && draftState.lineup[targetKey][0] && draftState.lineup[targetKey][0].player !== null;
   const coachLabel = (sport === 'nba' || sport === 'wnba' || sport === 'nfl' || sport === 'nhl' || sport === 'wsoccer' || sport === 'tennis' || sport === 'wtennis') ? 'COACH' :
                      sport === 'soccer' ? 'MGR' :
                      (sport === 'golf' || sport === 'wgolf') ? 'VCAP' : 'MGR';
   const coachCard = document.createElement('div');
-  coachCard.className = 'pcard' + (isCoachDrafted ? ' dead' : '');
+  coachCard.className = 'pcard' + (isCoachDrafted ? ' dead' : (isCoachFull ? ' pos-full ineligible' : ''));
   coachCard.innerHTML = `
     <span class="tag coach">${coachLabel}</span>
     <div class="nm">${coachName}</div>
-    <div class="meta">${teamYear.y} ${teamYear.t} · ${sport === 'golf' || sport === 'wgolf' ? 'Vice Captain' : 'Head Coach'}</div>
+    <div class="meta">${teamYear.y} ${teamYear.t} · ${sport === 'golf' || sport === 'wgolf' ? 'Vice Captain' : 'Head Coach'}${isCoachDrafted ? ' · (DRAFTED)' : (isCoachFull ? ' · (FILLED)' : '')}</div>
     <button class="peekbtn" type="button">👁 Peek</button>
     <span class="qmark">?</span>
     <div class="peekline hidden">${staff.coach.stat}</div>
@@ -1702,7 +1705,6 @@ function renderPoolCardsUI(teamYear) {
       showToast('Coach/Manager already on your team!');
       return;
     }
-    const targetKey = 'COACH' in draftState.lineup ? 'COACH' : 'MGR';
     if (draftState.lineup[targetKey][0].player !== null) {
       showToast(`${coachLabel} slot already filled! (Use Cut to replace)`);
       return;
@@ -1828,12 +1830,12 @@ function renderPoolCardsUI(teamYear) {
     const isPosFull = !isAlreadyDrafted && !eligibleSlot;
 
     const pcard = document.createElement('div');
-    pcard.className = 'pcard' + (isAlreadyDrafted ? ' dead' : (isPosFull ? ' pos-full' : ''));
+    pcard.className = 'pcard' + (isAlreadyDrafted ? ' dead' : (isPosFull ? ' pos-full ineligible' : ''));
 
     pcard.innerHTML = `
       <span class="tag ${tagClass}">${posLabel}</span>
       <div class="nm">${playerName}</div>
-      <div class="meta">${teamYear.y} ${teamYear.t}${isPosFull ? ' · (POS FULL)' : ''}</div>
+      <div class="meta">${teamYear.y} ${teamYear.t}${isAlreadyDrafted ? ' · (DRAFTED)' : (isPosFull ? ' · (POS FULL)' : '')}</div>
       <button class="peekbtn" type="button">👁 Peek</button>
       <span class="qmark">?</span>
       <div class="peekline hidden">${peekStatStr}</div>
